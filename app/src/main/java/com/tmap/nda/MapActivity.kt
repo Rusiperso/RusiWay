@@ -4774,7 +4774,7 @@ class MapActivity : AppCompatActivity() {
             val exact = getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("map_center_exact", false)
             val landscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             val tx = if (exact) 0.5f else TMAP_DRIVER_SIDE_X
-            val ty = if (exact) 0.5f else 1f - a.y
+            val ty = 1f - a.y // 2026-12-14: 정중앙은 가로만, 세로는 기존(운전자 쪽 아래) 위치 유지
             if (kotlin.math.abs(a.x - tx) < 0.01f && kotlin.math.abs((1f - a.y) - ty) < 0.01f) return
             mv.moveCamera(
                 com.kakaomobility.knsdk.map.knmaprenderer.objects.KNMapCameraUpdate().zoomTo(mv.zoom).tiltTo(mv.tilt).bearingTo(mv.bearing)
@@ -4803,7 +4803,7 @@ class MapActivity : AppCompatActivity() {
             if (w <= 0) return
             val h = binding.tmapUILayout.height
             val targetX = (w * (if (exact) 0.5f else TMAP_DRIVER_SIDE_X)).toInt()
-            val targetY = if (exact && h > 0) (h * 0.5f).toInt() else cur.y
+            val targetY = cur.y // 2026-12-14: 정중앙은 가로만, 세로는 SDK 기본(아래쪽) 유지
             if (kotlin.math.abs(cur.x - targetX) < 3 && kotlin.math.abs(cur.y - targetY) < 3) return
             set.invoke(engine, android.graphics.Point(targetX, targetY))
         } catch (e: Exception) {

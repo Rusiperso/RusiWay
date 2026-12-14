@@ -4264,7 +4264,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
             (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE || getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("map_center_exact", false)) &&
             !(android.os.Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode)
         naverMap.anchorXFraction = if (active) DRIVER_SIDE_ANCHOR_X else null
-        naverMap.driverAnchorYFraction = if (active && getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("map_center_exact", false)) 0.5f else 0.79f
+        naverMap.driverAnchorYFraction = 0.79f // 2026-12-14: 정중앙은 가로만, 세로는 기존(아래쪽) 유지
     }
 
     override fun onResume() {

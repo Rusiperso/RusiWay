@@ -680,7 +680,7 @@ class UdpSenderService : Service() {
         val opState = OpenpilotStateRepository.state.value
         val ndaGps = OpenpilotStateRepository.ndaGpsState.value
         val versionName = try {
-            BuildConfig.INTERNAL_VERSION
+            BuildConfig.VERSION_NAME
         } catch (e: Exception) { "?" }
         val volumePercent = try { VolumeHelper.guideVolumePercent(ctx) } catch (e: Exception) { -1 }
         val am = getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager

@@ -50,7 +50,7 @@ object NavLogger {
     // 반영하도록 함. #문제시 원복
     private fun versionTag(context: Context): String {
         return try {
-            "v" + (BuildConfig.INTERNAL_VERSION)
+            "v" + (BuildConfig.VERSION_NAME)
         } catch (e: Exception) {
             "v?"
         }
@@ -283,7 +283,7 @@ object NavLogger {
         // 자체 버전 문자열(Carrot2 필드, 화면에 "통신중" 옆에 표시되는 그 값)이 가장
         // 가까운 대체 정보라 그걸로 자동 채움 - 연결 안 돼있으면 빈 채로 남음. #문제시 원복
         val appVersion = try {
-            BuildConfig.INTERNAL_VERSION
+            BuildConfig.VERSION_NAME
         } catch (e: Exception) { "" }
         val opBranchGuess = OpenpilotStateRepository.state.value?.carrot2?.takeIf { it.isNotBlank() && it != "-" } ?: ""
 

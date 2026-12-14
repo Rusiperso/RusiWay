@@ -5213,7 +5213,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             if (android.os.Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode) return
             val mv = naviView.mapComponent.mapView ?: return
             val a = mv.anchor
-            val ty = if (exact) 0.5f else 1f - a.y
+            val ty = 1f - a.y // 2026-12-14: 정중앙은 가로만, 세로는 기존 위치 유지
             if (kotlin.math.abs(a.x - DRIVER_SIDE_ANCHOR_X) < 0.01f && kotlin.math.abs((1f - a.y) - ty) < 0.01f) return
             // getAnchor()의 y는 아래쪽 기준, anchorTo()의 y는 위쪽 기준이라 뒤집어 넣음(안 그러면 차가 위로 튐).
             mv.moveCamera(
