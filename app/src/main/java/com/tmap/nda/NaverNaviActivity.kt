@@ -4270,6 +4270,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
     override fun onResume() {
         android.view.Choreographer.getInstance().removeFrameCallback(driverAnchorFrame); android.view.Choreographer.getInstance().postFrameCallback(driverAnchorFrame)
         super.onResume()
+        TouchLock.attach(this) // 2026-12-15 터치잠금 버튼. #문제시 원복: 이 줄 제거
         if (::naverMap.isInitialized) naverMap.onResume()
         NavLogger.d(this, "[lifecycle] onResume")
         startIncidents()
@@ -4482,8 +4483,10 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
         }
     }
 
-    override fun onLocationChanged(location: Location) {
+    override fun onLocationChanged(phoneLocation: Location) {
         try {
+            // 2026-12-15: 설정에서 콤마 GPS를 고르면 폰 위치 자리에 콤마 위치를 끼움(없으면 폰 그대로). #문제시 원복: 이 줄을 'val location = phoneLocation'으로
+            val location = CommaGpsSource.resolve(this, phoneLocation)
             if (!gpsFirstAnyLogged) {
                 gpsFirstAnyLogged = true
                 NavLogger.d(this, "[GPS시작지연] 구독 후 ${android.os.SystemClock.elapsedRealtime() - gpsWatchStartAt}ms에 첫 위치 수신: " +

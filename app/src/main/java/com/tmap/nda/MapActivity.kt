@@ -4454,7 +4454,9 @@ class MapActivity : AppCompatActivity() {
 
                 // GPS 속도 → tvCurrentSpeed 실시간 업데이트 (HUD 속도계용)
                 // speedKph가 0이면 GPS 신호 일시 소실 가능성 → 이전 값 유지 (깜빡임 방지)
-                val locationListener = android.location.LocationListener { location ->
+                val locationListener = android.location.LocationListener { phoneLocation ->
+                    // 2026-12-15: 설정에서 콤마 GPS를 고르면 폰 위치 자리에 콤마 위치를 끼움. #문제시 원복: 이 줄을 'val location = phoneLocation'으로
+                    val location = CommaGpsSource.resolve(this, phoneLocation)
                     // 재억 제보(2026-11-09): 네트워크 위치(오차 수십~수백m)가 같은 리스너로 들어와 GPS가 멀쩡해도
                     // 1초마다 BAD로 바뀌었음. 네트워크 위치는 GPS를 최근 10초 못 받았을 때 마지막 위치 갱신에만 쓰고 나머지는 무시. #문제시 원복
                     if (location.provider == android.location.LocationManager.GPS_PROVIDER) {
@@ -4813,6 +4815,7 @@ class MapActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        TouchLock.attach(this) // 2026-12-15 터치잠금 버튼. #문제시 원복: 이 줄 제거
         FrameJankMonitor.reset()
         android.view.Choreographer.getInstance().removeFrameCallback(tmapDriverFrame); android.view.Choreographer.getInstance().postFrameCallback(tmapDriverFrame)
         NavLogger.d(this, "[MapActivity lifecycle] onResume")

@@ -47,7 +47,9 @@ class TmapDrLocationProvider : SDKLocationProvider() {
     private var tunLastLogKey = ""
 
     private val gpsListener = object : LocationListener {
-        override fun onLocationChanged(raw: Location) {
+        override fun onLocationChanged(phoneRaw: Location) {
+            // 2026-12-15: 설정에서 콤마 GPS를 고르면 폰 위치 자리에 콤마 위치를 끼움. #문제시 원복: 이 줄을 'val raw = phoneRaw'로
+            val raw = try { CommaGpsSource.resolve(context, phoneRaw) } catch (_: Throwable) { phoneRaw }
             // GPS 옆으로 튐 막기(2026-12-04). 추측 주행 중·터널 미리 넘겨받기 중에는 건드리지 않음. #문제시 원복: 이 두 줄을 'val l = raw'로
             val l = if (active || preempting) raw else jumpGuard.filter(raw, SystemClock.elapsedRealtime())
             lastRealAt = SystemClock.elapsedRealtime()

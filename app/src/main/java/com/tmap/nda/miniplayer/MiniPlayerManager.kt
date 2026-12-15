@@ -255,6 +255,11 @@ object MiniPlayerManager {
             NavLogger.d(activity, "[미니플레이어][진단] 다음곡 버튼 클릭됨")
             ensureController()?.transportControls?.skipToNext()
         }
+        // 2026-12-15 재억 요청: 카드(앨범/제목)를 누르면 지금 재생 중인 음악 앱(애플뮤직·유튜브뮤직·멜론 등)을 띄움. 편집 중엔 무시. #문제시 원복: 이 블록 제거
+        card.setOnClickListener {
+            if (editMode != EditMode.NONE) return@setOnClickListener
+            openMediaApp(activity, ensureController())
+        }
 
         refresh(activity, outerContainer, art, title, artist, playPause)
     }
@@ -289,6 +294,31 @@ object MiniPlayerManager {
     }
 
     /** 편집모드 진입 시 재생 컨트롤 버튼들이 터치를 가로채지 않도록 잠깐 비활성화. */
+    private fun openMediaApp(activity: Activity, controller: MediaController?) {
+        if (controller == null) {
+            android.widget.Toast.makeText(activity, "재생 중인 음악 앱이 없어요", android.widget.Toast.LENGTH_SHORT).show()
+            return
+        }
+        val pkg = controller.packageName
+        NavLogger.d(activity, "[미니플레이어] 카드 눌러 음악 앱 열기: $pkg")
+        try {
+            val launch = activity.packageManager.getLaunchIntentForPackage(pkg)
+            if (launch != null) {
+                activity.startActivity(launch.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            }
+        } catch (e: Exception) {
+            NavLogger.e(activity, "[미니플레이어] 앱 열기 실패(런치): ${e.message}")
+        }
+        try {
+            val pi = controller.sessionActivity
+            if (pi != null) { pi.send(); return }
+        } catch (e: Exception) {
+            NavLogger.e(activity, "[미니플레이어] 앱 열기 실패(세션): ${e.message}")
+        }
+        android.widget.Toast.makeText(activity, "음악 앱을 열 수 없어요", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
     private fun setChildrenClickable(clickable: Boolean, vararg views: View) {
         views.forEach {
             it.isClickable = clickable

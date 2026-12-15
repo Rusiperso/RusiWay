@@ -32,7 +32,9 @@ data class NdaGpsState(
     val bearing: Double = 0.0,
     val accuracy: Double = 0.0,
     val timestampMs: Long = 0L,
-    val hasFix: Boolean = false
+    val hasFix: Boolean = false,
+    // 폰이 받은 순간(SystemClock.elapsedRealtime) - 콤마 시계와 폰 시계가 달라도 나이를 잴 수 있게. 2026-12-15
+    val receivedAtMs: Long = 0L
 )
 
 object OpenpilotStateRepository {
@@ -161,7 +163,7 @@ object OpenpilotStateRepository {
         timestampMs: Long
     ) {
         _ndaGpsState.postValue(
-            NdaGpsState(latitude, longitude, altitude, speed, bearing, accuracy, timestampMs, hasFix = true)
+            NdaGpsState(latitude, longitude, altitude, speed, bearing, accuracy, timestampMs, hasFix = true, receivedAtMs = android.os.SystemClock.elapsedRealtime())
         )
     }
 }

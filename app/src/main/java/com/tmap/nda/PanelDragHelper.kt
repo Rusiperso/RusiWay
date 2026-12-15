@@ -1007,6 +1007,76 @@ object PanelDragHelper {
             addView(btnRow)
         }
 
+        // 2026-12-15 재억 요청: 규정속도 맞춤 스위치(켜면 크루즈 설정이 더 높아도 그 도로 규정속도로 맞추라고 콤마에 규정속도를 보냄). 누르는 즉시 저장. #문제시 원복
+        val roadLimitFollowSwitch = android.widget.Switch(context).apply {
+            text = "규정속도 맞춤 (크루즈 설정이 더 높아도 도로 규정속도로)"
+            isChecked = pref.getBoolean(RoadLimitBoost.PREF_ON, false)
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(40, 0, 40, 32)
+            setOnCheckedChangeListener { _, c -> pref.edit().putBoolean(RoadLimitBoost.PREF_ON, c).apply() }
+        }
+        // 2026-12-15 재억 요청: 콤마로 보내는 규정속도 가산. - + 버튼으로 5%씩(0% = 맞춤, 규정속도 그대로). 누르는 즉시 저장. #문제시 원복: 이 블록과 목록의 roadLimitBoostRow 제거
+        var roadLimitBoostPct = RoadLimitBoost.pct(context)
+        val roadLimitBoostRow = android.widget.LinearLayout(context).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(40, 8, 40, 32)
+            addView(android.widget.TextView(context).apply {
+                setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
+                text = "규정속도 가산 (맞춤을 켰을 때만 적용)"
+                setTextColor(android.graphics.Color.WHITE)
+                textSize = 14f
+            })
+            addView(android.widget.TextView(context).apply {
+                setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
+                text = "5%씩 올려요. 0%면 규정속도 그대로, 10%면 100도로는 110으로 맞춤. 화면 표시·카메라 제한은 그대로. 콤마(포크)가 이 값을 따라 크루즈를 눌러주는 기능이 있어야 해요"
+                setTextColor(android.graphics.Color.parseColor("#E0E0E0"))
+                textSize = 13f
+                setPadding(0, 2, 0, 8)
+            })
+            val valueView = android.widget.TextView(context).apply {
+                textSize = 18f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(android.graphics.Color.WHITE)
+                gravity = android.view.Gravity.CENTER
+            }
+            fun refresh() { valueView.text = if (roadLimitBoostPct == 0) "0% (그대로)" else "+$roadLimitBoostPct%" }
+            fun stepButton(label: String, delta: Int) = android.widget.TextView(context).apply {
+                text = label
+                textSize = 20f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(android.graphics.Color.WHITE)
+                background = PopupCard.roundedFill(context, "#33FFFFFF")
+                isClickable = true
+                setOnClickListener {
+                    roadLimitBoostPct = (roadLimitBoostPct + delta).coerceIn(RoadLimitBoost.MIN, RoadLimitBoost.MAX)
+                    pref.edit().putInt(RoadLimitBoost.PREF, roadLimitBoostPct).apply()
+                    refresh()
+                }
+            }
+            val row = android.widget.LinearLayout(context).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL }
+            row.addView(stepButton("−", -RoadLimitBoost.STEP), android.widget.LinearLayout.LayoutParams(PopupCard.dp(context, 56), PopupCard.dp(context, 44)))
+            row.addView(valueView, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(stepButton("+", RoadLimitBoost.STEP), android.widget.LinearLayout.LayoutParams(PopupCard.dp(context, 56), PopupCard.dp(context, 44)))
+            refresh()
+            addView(row)
+        }
+        // 2026-12-15 재억 요청: 위치를 폰 GPS로 쓸지 콤마 GPS로 쓸지. 켜면 콤마 GPS(콤마 신호가 없으면 자동으로 폰 GPS). 누르는 즉시 저장. #문제시 원복
+        val commaGpsSwitch = android.widget.Switch(context).apply {
+            text = "콤마 GPS 사용 (끄면 폰 GPS · 콤마 신호가 없으면 자동으로 폰 GPS)"
+            isChecked = pref.getBoolean(CommaGpsSource.PREF, false)
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(40, 0, 40, 32)
+            setOnCheckedChangeListener { _, c -> pref.edit().putBoolean(CommaGpsSource.PREF, c).apply() }
+        }
+        // 2026-12-15 재억 요청: 화면 터치잠금 버튼 표시. 누르는 즉시 저장. #문제시 원복
+        val touchLockSwitch = android.widget.Switch(context).apply {
+            text = "터치잠금 버튼 표시 (🔒 누르면 잠기고, 🔓 길게 눌러 해제)"
+            isChecked = pref.getBoolean(TouchLock.PREF_SHOW, true)
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(40, 0, 40, 32)
+            setOnCheckedChangeListener { _, c -> pref.edit().putBoolean(TouchLock.PREF_SHOW, c).apply() }
+        }
+
         val settingGroups = LinkedHashMap<String, List<View>>()
         fun addAccordionGroup(title: String, items: List<View>) {
             settingGroups[title] = items
@@ -1058,7 +1128,8 @@ object PanelDragHelper {
             showCancelWaypointButtonCheckBox, // 경유지 취소 버튼 표시
             detachMenuButtonCheckBox,        // 메뉴버튼 분리
             lockQuickIconsCheckBox,          // 아이콘 위치 잠금
-            lockPopupsCheckBox               // 팝업 위치 잠금
+            lockPopupsCheckBox,              // 팝업 위치 잠금
+            touchLockSwitch                  // 터치잠금 버튼 표시
         )
 
         // v: 재억 요청(2026-08-26) - 즐겨찾기 개수/길안내 음량은 아코디언 안에 넣지 않고
@@ -1288,7 +1359,10 @@ object PanelDragHelper {
                     setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
                     setPadding(40, 14, 40, 14)
                 },
-                autoNaviDriveCheckBox, autoBlinkerCheckBox
+                autoNaviDriveCheckBox, autoBlinkerCheckBox,
+                roadLimitFollowSwitch, // 규정속도 맞춤 켜기/끄기
+                roadLimitBoostRow,   // 규정속도 가산(5%씩)
+                commaGpsSwitch       // 콤마 GPS 사용
             ))
         }
         var selectedCommonSection = commonSections.keys.first()

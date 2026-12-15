@@ -52,6 +52,11 @@
          대응을 위해 Android Auto 호스트(gearhead) 패키지를 queries에 명시하고 있었음.
          우리 쪽에는 queries 블록 자체가 없었어서 동일하게 추가함. #문제시 원복 -->
     <queries>
+        <!-- 2026-12-15: 미니플레이어 카드를 눌러 재생 중인 음악 앱(애플뮤직·유튜브뮤직·멜론 등)을 띄우려면 설치된 앱 목록을 볼 수 있어야 함 -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
         <package android:name="com.google.android.projection.gearhead" />
         <!-- v: 재억 제보(2026-09-03) - 카카오 안내를 차량 순정 계기판/HUD에 띄우려면
              nMirror가 열어둔 길안내 창구에 붙어야 하는데, Android 11+에서는 여기 적어두지

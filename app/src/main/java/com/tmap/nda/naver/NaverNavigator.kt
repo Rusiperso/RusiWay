@@ -101,7 +101,7 @@ object NaverNavigator {
 
     // ===== 위치 =====
     private val locationListener = object : LocationListener {
-        override fun onLocationChanged(location: Location) { handleLocation(location) }
+        override fun onLocationChanged(location: Location) { handleLocation(appContext?.let { com.tmap.nda.CommaGpsSource.resolve(it, location) } ?: location) } // 2026-12-15 콤마 GPS 옵션. #문제시 원복: handleLocation(location)
         @Deprecated("API 29 이하 호환용")
         override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
         override fun onProviderEnabled(provider: String) {}
