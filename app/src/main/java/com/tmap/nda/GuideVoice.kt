@@ -84,7 +84,7 @@ object GuideVoice {
         tts = TextToSpeech(context) { status ->
             val engine = tts
             if (status != TextToSpeech.SUCCESS || engine == null) {
-                Toast.makeText(context, "음성 엔진을 열 수 없어요.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(context, "음성 엔진을 열 수 없어요.", Toast.LENGTH_SHORT).show()
                 engine?.shutdown()
                 return@TextToSpeech
             }
@@ -99,7 +99,7 @@ object GuideVoice {
                     .sortedWith(compareBy({ it.isNetworkConnectionRequired }, { it.name }))
             } catch (_: Exception) { emptyList() }
             if (voices.isEmpty()) {
-                Toast.makeText(context, "설치된 한국어 목소리가 없어요. 폰 설정의 텍스트 음성 변환에서 한국어 음성 데이터를 설치해주세요.", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(context, "설치된 한국어 목소리가 없어요. 폰 설정의 텍스트 음성 변환에서 한국어 음성 데이터를 설치해주세요.", Toast.LENGTH_LONG).show()
                 engine.shutdown()
                 return@TextToSpeech
             }
@@ -126,13 +126,13 @@ object GuideVoice {
             dialog.window?.setBackgroundDrawableResource(R.drawable.bg_dialog_212121_rounded)
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 if (pending.isEmpty()) {
-                    Toast.makeText(context, "목소리를 먼저 눌러서 골라주세요.", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(context, "목소리를 먼저 눌러서 골라주세요.", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
                     .edit().putString(PREF_KEY, pending).apply()
                 onSaved()
-                Toast.makeText(context, "저장했어요. 다음 안내부터 이 목소리로 말해요.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(context, "저장했어요. 다음 안내부터 이 목소리로 말해요.", Toast.LENGTH_SHORT).show()
                 dialog.dismiss()
             }
         }

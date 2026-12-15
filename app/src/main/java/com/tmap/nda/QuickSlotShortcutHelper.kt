@@ -38,7 +38,7 @@ object QuickSlotShortcutHelper {
             val shortcutManager = context.getSystemService(ShortcutManager::class.java)
             if (shortcutManager == null || !shortcutManager.isRequestPinShortcutSupported) {
                 NavLogger.e(context, "[바로가기] 이 런처는 홈화면 고정을 지원 안 함(slot=$slot) - 구형 방식으로 재시도")
-                android.widget.Toast.makeText(
+                com.tmap.nda.GlassToast.makeText(
                     context,
                     "이 헤드유닛 화면(런처)은 표준 홈화면 고정을 지원하지 않아 다른 방식으로 시도합니다. 그래도 안 생기면 이 런처에서는 지원이 어렵습니다.",
                     android.widget.Toast.LENGTH_LONG
@@ -60,7 +60,7 @@ object QuickSlotShortcutHelper {
                         NavLogger.d(context, "[바로가기] 고정 확인됨: slot=$slot")
                     } else {
                         NavLogger.e(context, "[바로가기] 요청은 성공했지만 실제로 고정 안 됨(런처 문제로 추정): slot=$slot")
-                        android.widget.Toast.makeText(
+                        com.tmap.nda.GlassToast.makeText(
                             context,
                             "홈화면에 추가되지 않은 것 같습니다. 이 헤드유닛 런처가 자동 추가를 지원하지 않을 수 있습니다.",
                             android.widget.Toast.LENGTH_LONG
@@ -72,7 +72,7 @@ object QuickSlotShortcutHelper {
             }, 3000L)
         } catch (e: Exception) {
             NavLogger.e(context, "[바로가기] 고정 요청 실패: ${e.message}")
-            android.widget.Toast.makeText(context, "홈화면 추가에 실패했습니다: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
+            com.tmap.nda.GlassToast.makeText(context, "홈화면 추가에 실패했습니다: ${e.message}", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -95,7 +95,7 @@ object QuickSlotShortcutHelper {
             NavLogger.d(context, "[바로가기] 구형 방식으로 홈화면 고정 시도: slot=$slot")
         } catch (e: Exception) {
             NavLogger.e(context, "[바로가기] 구형 방식도 실패: ${e.message}")
-            android.widget.Toast.makeText(context, "이 헤드유닛에서는 홈화면 바로가기를 지원하지 않는 것 같습니다.", android.widget.Toast.LENGTH_LONG).show()
+            com.tmap.nda.GlassToast.makeText(context, "이 헤드유닛에서는 홈화면 바로가기를 지원하지 않는 것 같습니다.", android.widget.Toast.LENGTH_LONG).show()
         }
     }
 
@@ -162,7 +162,7 @@ object QuickSlotShortcutHelper {
         val slot = intent?.getStringExtra(EXTRA_SHORTCUT_SLOT) ?: return
         val entry = QuickSlotStore.get(activity, slot) ?: run {
             NavLogger.e(activity, "[바로가기] 실행됐지만 즐겨찾기 데이터 없음: slot=$slot")
-            android.widget.Toast.makeText(activity, "삭제된 즐겨찾기입니다", android.widget.Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(activity, "삭제된 즐겨찾기입니다", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         if (isCurrentlyGuiding()) {

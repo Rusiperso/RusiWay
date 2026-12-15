@@ -30,7 +30,7 @@ class NaverGuideOverlay(private val activity: Activity, private val root: FrameL
     private fun dp(v: Int) = (v * density).toInt()
 
     private val white = 0xF2FFFFFF.toInt()
-    private val ink = 0xFF1B1F27.toInt()
+    private val ink = 0xFFF2F2F7.toInt()
 
     private val arrowImg = ImageView(activity)
     private val dist = text(30f, Color.WHITE, true)
@@ -40,7 +40,7 @@ class NaverGuideOverlay(private val activity: Activity, private val root: FrameL
 
     private val secondRow = LinearLayout(activity).apply {
         orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-        background = GradientDrawable().apply {
+        background = com.tmap.nda.GlassDrawable(0xD0).apply {
             setColor(0xFF1556B8.toInt())
             val r = dp(14).toFloat()
             cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, r, r, r, r)
@@ -53,7 +53,7 @@ class NaverGuideOverlay(private val activity: Activity, private val root: FrameL
 
     private val banner = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply { setColor(NaverMapIcons.BLUE); cornerRadius = dp(14).toFloat() }
+        background = com.tmap.nda.GlassDrawable(0xD0).apply { setColor(NaverMapIcons.BLUE); cornerRadius = dp(14).toFloat() }
         visibility = View.GONE
         val top = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
@@ -67,11 +67,11 @@ class NaverGuideOverlay(private val activity: Activity, private val root: FrameL
         addView(top); addView(secondRow)
     }
 
-    private val bottomDest = text(13f, 0xFF5A6270.toInt(), false).apply { setShadowLayer(0f, 0f, 0f, 0) }
+    private val bottomDest = text(13f, 0xFFC8C8C8.toInt(), false).apply { setShadowLayer(0f, 0f, 0f, 0) }
     private val bottomEta = TextView(activity).apply { setTextColor(ink) }
 
     private val bottom = LinearLayout(activity).apply {
-        background = GradientDrawable().apply { setColor(white); cornerRadius = dp(18).toFloat(); setStroke(1, 0x22000000) }
+        background = com.tmap.nda.GlassDrawable().apply { setColor(Color.parseColor(com.tmap.nda.PopupCard.GLASS_BASE)); cornerRadius = dp(18).toFloat() }
         setPadding(dp(28), dp(8), dp(28), dp(10))
         minimumWidth = dp(360)
         visibility = View.GONE
@@ -163,7 +163,7 @@ class NaverGuideOverlay(private val activity: Activity, private val root: FrameL
     private val recenter = ImageView(activity).apply {
         setImageBitmap(NaverMapIcons.recenter(dp(30)))
         setPadding(dp(11), dp(11), dp(11), dp(11))
-        background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE); setStroke(1, 0x22000000) }
+        background = com.tmap.nda.GlassDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor(com.tmap.nda.PopupCard.GLASS_BASE)) }
         elevation = dp(4).toFloat()
         visibility = View.GONE
         setOnClickListener { onRecenter?.invoke() }
@@ -197,7 +197,7 @@ class NaverGuideOverlay(private val activity: Activity, private val root: FrameL
         val next = TextView(activity).apply { setTextColor(0xFFFFD84A.toInt()); textSize = 14f; visibility = View.GONE }
         val view = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0xE6363B43.toInt())
+            background = com.tmap.nda.GlassDrawable().apply { setColor(0xE6363B43.toInt()); cornerRadius = dp(12).toFloat() }
             setPadding(dp(12), dp(8), dp(12), dp(8))
             addView(icon, LinearLayout.LayoutParams(dp(36), dp(36)))
             val col = LinearLayout(activity).apply {

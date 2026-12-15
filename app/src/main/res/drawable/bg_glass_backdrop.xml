@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 리퀴드 글라스(2026-12-15): 지도가 없는 설정 화면 뒤 배경(유리가 비칠 바탕). #문제시 원복 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:type="linear" android:angle="315" android:startColor="#0E1A2E" android:centerColor="#233657" android:endColor="#3A2A55"/>
+</shape>

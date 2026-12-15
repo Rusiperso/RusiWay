@@ -32,7 +32,7 @@ class MainActivity : AppCompatActivity() {
             // 앱 설정 화면으로 안내. #문제시 원복
             getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).edit()
                 .putBoolean("background_permission_denied_once", true).apply()
-            Toast.makeText(this, "항상 허용 권한이 거부되었습니다. (일부 기능 제한될 수 있음)", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "항상 허용 권한이 거부되었습니다. (일부 기능 제한될 수 있음)", Toast.LENGTH_SHORT).show()
         }
         startMapActivity()
     }
@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
         if (allGranted) {
             checkBackgroundPermissionAndStart()
         } else {
-            Toast.makeText(this, "권한이 필요합니다.", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "권한이 필요합니다.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -56,7 +56,7 @@ class MainActivity : AppCompatActivity() {
     ) { uri ->
         if (uri == null) return@registerForActivityResult
         val ok = SettingsBackup.restoreFromUri(this, uri)
-        Toast.makeText(
+        com.tmap.nda.GlassToast.makeText(
             this,
             if (ok) "설정을 복원했습니다." else "복원 실패 - 올바른 백업 파일인지 확인해주세요.",
             Toast.LENGTH_LONG
@@ -86,7 +86,7 @@ class MainActivity : AppCompatActivity() {
             // v: 재억 요청(2026-08-27) - 체크박스를 켜면 팝업으로 물어보고, 거부하면
             // 체크가 다시 풀려야 함(허용해야만 켜진 상태가 유지되는 게 정상 흐름). #문제시 원복
             binding.cbNavdyConnect.isChecked = false
-            Toast.makeText(this, "블루투스 권한을 허용해야 Navdy 연결을 켤 수 있습니다.", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "블루투스 권한을 허용해야 Navdy 연결을 켤 수 있습니다.", Toast.LENGTH_SHORT).show()
             // v: 재억 요청(2026-08-27) - 실제 기기에서 확인됨: 이 권한을 이전에 한 번이라도
             // 거부한 적이 있으면, 안드로이드가 그 다음부터는 팝업 자체를 안 띄우고 조용히
             // 거부만 반복함(ACCESS_BACKGROUND_LOCATION에서 이미 겪은 것과 동일한 동작).
@@ -341,7 +341,7 @@ class MainActivity : AppCompatActivity() {
         binding.cbBackgroundOverlay.isChecked = savedReqOverlay
         binding.cbBackgroundOverlay.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked && !NavOverlayManager.hasPermission(this)) {
-                Toast.makeText(this, "다음 화면에서 RusiWay 항목을 켜주세요", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(this, "다음 화면에서 RusiWay 항목을 켜주세요", Toast.LENGTH_LONG).show()
                 NavOverlayManager.requestPermission(this)
             }
             sharedPref.edit().putBoolean("background_overlay_enabled", isChecked).apply()
@@ -363,7 +363,7 @@ class MainActivity : AppCompatActivity() {
             if (shareIntent != null) {
                 startActivity(Intent.createChooser(shareIntent, "설정 백업 공유"))
             } else {
-                Toast.makeText(this, "백업 파일 생성에 실패했습니다", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "백업 파일 생성에 실패했습니다", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -379,7 +379,7 @@ class MainActivity : AppCompatActivity() {
         binding.tvInstallId.setOnLongClickListener {
             (getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager)
                 .setPrimaryClip(android.content.ClipData.newPlainText("설치ID", installIdText))
-            Toast.makeText(this, "ID를 복사했어요", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "ID를 복사했어요", Toast.LENGTH_SHORT).show()
             true
         }
 
@@ -399,7 +399,7 @@ class MainActivity : AppCompatActivity() {
             val reqOverlay = binding.cbBackgroundOverlay.isChecked
 
             if (appKey.isEmpty()) {
-                Toast.makeText(this, "App Key를 입력하세요.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "App Key를 입력하세요.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -455,7 +455,7 @@ class MainActivity : AppCompatActivity() {
                 if (deniedBefore) {
                     // v4.18: 한 번 거부된 적 있으면 같은 다이얼로그를 또 띄워봐야 이 기기에서는
                     // 어차피 즉시 재거부될 뿐이라(영상으로 확인함) - 설정 앱으로 바로 안내. #문제시 원복
-                    Toast.makeText(this, "설정 > 앱 > RusiWay > 권한 > 위치에서 '항상 허용'으로 바꿔주세요.", Toast.LENGTH_LONG).show()
+                    com.tmap.nda.GlassToast.makeText(this, "설정 > 앱 > RusiWay > 권한 > 위치에서 '항상 허용'으로 바꿔주세요.", Toast.LENGTH_LONG).show()
                     try {
                         val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
                         intent.data = android.net.Uri.fromParts("package", packageName, null)
@@ -466,7 +466,7 @@ class MainActivity : AppCompatActivity() {
                     startMapActivity()
                 } else {
                     // 백그라운드 권한 요청 (설정 화면으로 이동됨)
-                    Toast.makeText(this, "설정에서 '항상 허용'을 선택해 주세요.", Toast.LENGTH_LONG).show()
+                    com.tmap.nda.GlassToast.makeText(this, "설정에서 '항상 허용'을 선택해 주세요.", Toast.LENGTH_LONG).show()
                     backgroundPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 }
             } else {

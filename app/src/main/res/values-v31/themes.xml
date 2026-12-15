@@ -5,4 +5,30 @@
         <item name="android:windowSplashScreenBackground">@color/ic_rusi_bg</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_rusi_splash</item>
     </style>
+
+    <!-- 리퀴드 글라스(2026-12-15): 안드로이드 12 이상에서는 팝업 뒤 지도를 흐리게 함(폰이 지원할 때만). #문제시 원복 -->
+    <style name="RoundedDialogTheme" parent="android:Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog_rounded</item>
+        <item name="android:colorAccent">#0A84FF</item>
+        <item name="android:textColorPrimary">#F2F2F7</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimAmount">0.2</item>
+        <item name="android:windowBlurBehindEnabled">true</item>
+        <item name="android:windowBlurBehindRadius">24dp</item>
+    </style>
+
+    <style name="Theme.RusiGlass" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@drawable/bg_glass_backdrop</item>
+        <item name="colorPrimary">#0A84FF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#2A3550</item>
+        <item name="colorOnSurface">#F2F2F7</item>
+        <item name="android:textColorPrimary">#F2F2F7</item>
+        <item name="android:textColorSecondary">#C8C8D0</item>
+        <item name="android:textColorHint">#A0A8B8</item>
+        <item name="android:statusBarColor">#0E1A2E</item>
+        <item name="android:navigationBarColor">#3A2A55</item>
+        <item name="android:windowSplashScreenBackground">@color/ic_rusi_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_rusi_splash</item>
+    </style>
 </resources>

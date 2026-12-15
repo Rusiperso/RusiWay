@@ -57,7 +57,7 @@ object FavoriteFolderCard {
                 .setNegativeButton("취소", null)
                 .setPositiveButton("확인") { _, _ ->
                     val n = input.text.toString().trim()
-                    if (n.isBlank()) Toast.makeText(activity, "이름을 적어주세요", Toast.LENGTH_SHORT).show() else ok(n)
+                    if (n.isBlank()) com.tmap.nda.GlassToast.makeText(activity, "이름을 적어주세요", Toast.LENGTH_SHORT).show() else ok(n)
                 }.show()
         }
 

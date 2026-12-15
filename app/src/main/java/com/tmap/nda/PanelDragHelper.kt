@@ -246,7 +246,7 @@ object PanelDragHelper {
                         view.animate().scaleX(1.15f).scaleY(1.15f).setDuration(120).start()
                         // v19.3.40: 재억 제보 - 버튼이 커지는 것만으론 지금 이동모드로
                         // 들어갔는지 잘 안 느껴짐. 토스트로 명확하게 알려줌. #문제시 원복
-                        android.widget.Toast.makeText(context, "이동 모드 - 원하는 위치에서 손을 떼세요", android.widget.Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(context, "이동 모드 - 원하는 위치에서 손을 떼세요", android.widget.Toast.LENGTH_SHORT).show()
                     }
                     handler.postDelayed(longPressRunnable!!, longPressMs)
                     true
@@ -407,7 +407,7 @@ object PanelDragHelper {
             .apply()
         // v19.3.43: 재억 요청 - 플로팅 버튼 이동할 때처럼, 상단바가 실제로 옮겨졌다는 걸
         // 짧은 문구로 알려줌. #문제시 원복
-        android.widget.Toast.makeText(
+        com.tmap.nda.GlassToast.makeText(
             context,
             if (movingToTop) "상단바를 위로 옮겼습니다" else "상단바를 아래로 옮겼습니다",
             android.widget.Toast.LENGTH_SHORT
@@ -513,10 +513,10 @@ object PanelDragHelper {
             dragHandle?.isClickable = true
             if (isEditMode) {
                 button.text = "UI 편집 종료"
-                android.widget.Toast.makeText(context, "패널 아무 곳이나 눌러서 드래그하고, 우측 상단 체크(✓)를 눌러 확정하세요", android.widget.Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(context, "패널 아무 곳이나 눌러서 드래그하고, 우측 상단 체크(✓)를 눌러 확정하세요", android.widget.Toast.LENGTH_LONG).show()
             } else {
                 button.text = "UI 편집"
-                android.widget.Toast.makeText(context, "위치가 저장됐습니다", android.widget.Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(context, "위치가 저장됐습니다", android.widget.Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -869,7 +869,7 @@ object PanelDragHelper {
             setTextColor(android.graphics.Color.WHITE)
             textSize = 16f
             gravity = android.view.Gravity.CENTER
-            setBackgroundColor(android.graphics.Color.parseColor("#B328282C"))
+            background = com.tmap.nda.GlassDrawable().apply { setColor(android.graphics.Color.parseColor("#B328282C")); cornerRadius = 12f * context.resources.displayMetrics.density }
             setPadding(24, 12, 24, 12)
             setOnClickListener {
                 if (favoriteCount > 0) {
@@ -885,7 +885,7 @@ object PanelDragHelper {
             setTextColor(android.graphics.Color.WHITE)
             textSize = 16f
             gravity = android.view.Gravity.CENTER
-            setBackgroundColor(android.graphics.Color.parseColor("#B328282C"))
+            background = com.tmap.nda.GlassDrawable().apply { setColor(android.graphics.Color.parseColor("#B328282C")); cornerRadius = 12f * context.resources.displayMetrics.density }
             setPadding(24, 12, 24, 12)
             setOnClickListener {
                 if (favoriteCount < QuickSlotStore.MAX_FAVORITE_SLOTS) {
@@ -1308,7 +1308,7 @@ object PanelDragHelper {
                 if (shareIntent != null) {
                     context.startActivity(android.content.Intent.createChooser(shareIntent, "설정 백업 공유"))
                 } else {
-                    android.widget.Toast.makeText(context, "백업 파일 생성에 실패했습니다", android.widget.Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(context, "백업 파일 생성에 실패했습니다", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -1321,7 +1321,7 @@ object PanelDragHelper {
             ).apply { marginEnd = 10 }
             setOnClickListener {
                 val ok = SettingsBackup.exportToLocalDownloads(context)
-                android.widget.Toast.makeText(
+                com.tmap.nda.GlassToast.makeText(
                     context,
                     if (ok) "다운로드 폴더에 저장했습니다" else "저장 실패",
                     android.widget.Toast.LENGTH_SHORT

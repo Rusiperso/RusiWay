@@ -261,7 +261,7 @@ class MapActivity : AppCompatActivity() {
                 NavLogger.d(this, "음성검색 결과: ${spokenList.first()}")
                 voiceAssistant.handleAlternatives(spokenList)
             } else {
-                Toast.makeText(this, "음성 인식 결과가 없습니다.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "음성 인식 결과가 없습니다.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -296,12 +296,12 @@ class MapActivity : AppCompatActivity() {
             }
             override fun addWaypoint(entry: HistoryEntry) {
                 if (!KakaoRouteDataRepository.isFresh()) {
-                    Toast.makeText(this@MapActivity, "안내 중일 때만 경유지를 추가할 수 있어요", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this@MapActivity, "안내 중일 때만 경유지를 추가할 수 있어요", Toast.LENGTH_SHORT).show()
                     return
                 }
                 PendingWaypointRequest.put(entry)
                 NavLogger.d(this@MapActivity, "[경유지추가][티맵화면][음성] '${entry.name}' 요청 남기고 카카오 안내 화면으로 복귀")
-                Toast.makeText(this@MapActivity, "'${entry.name}' 경유지로 추가 중...", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this@MapActivity, "'${entry.name}' 경유지로 추가 중...", Toast.LENGTH_SHORT).show()
                 finish()
             }
             override fun applySettingSideEffects() {
@@ -333,7 +333,7 @@ class MapActivity : AppCompatActivity() {
             voiceSearchLauncher.launch(intent)
         } catch (e: Exception) {
             NavLogger.e(this, "음성인식 실행 실패: ${e.message}")
-            Toast.makeText(this, "이 기기에서 음성 인식을 사용할 수 없습니다.", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "이 기기에서 음성 인식을 사용할 수 없습니다.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -472,7 +472,7 @@ class MapActivity : AppCompatActivity() {
         getSharedPreferences("user.settings.info", Context.MODE_PRIVATE).edit().putBoolean("set_suspend_in_background", false).apply()
 
         if (appKey.isEmpty()) {
-            Toast.makeText(this, "App Key가 설정되지 않았습니다.", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "App Key가 설정되지 않았습니다.", Toast.LENGTH_SHORT).show()
             finish()
             return
         }
@@ -484,13 +484,13 @@ class MapActivity : AppCompatActivity() {
             sharedPref.edit().putBoolean("tmap_muted", isTmapMuted).apply()
             applyMuteState()
             if (!isTmapMuted) unmuteTmapVolume()
-            Toast.makeText(this, if (isTmapMuted) "티맵 안내음성 음소거" else "티맵 안내음성 켜짐", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, if (isTmapMuted) "티맵 안내음성 음소거" else "티맵 안내음성 켜짐", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnCheckUpdate.setOnClickListener {
             NavLogger.d(this, "[업데이트확인] 버튼 클릭됨(Tmap화면)")
             binding.svSecondaryPanel?.visibility = View.GONE
-            Toast.makeText(this, "업데이트 확인 중...", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "업데이트 확인 중...", Toast.LENGTH_SHORT).show()
             AutoUpdater.checkForUpdates(this, isManual = true)
         }
 
@@ -514,7 +514,7 @@ class MapActivity : AppCompatActivity() {
                     )
                 )
             } catch (e: Exception) {
-                Toast.makeText(this, "도움말을 열 수 없습니다: ${e.message}", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "도움말을 열 수 없습니다: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
         // v4.12: 저장된 로그 파일이 안 지워진다는 사용자 지적 - 확인 다이얼로그와 함께
@@ -526,7 +526,7 @@ class MapActivity : AppCompatActivity() {
                 .setMessage("저장된 로그 파일을 전부 삭제할까요? 되돌릴 수 없습니다.")
                 .setPositiveButton("삭제") { _, _ ->
                     NavLogger.deleteAllLogFiles(this)
-                    Toast.makeText(this, "로그를 전부 삭제했습니다.", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "로그를 전부 삭제했습니다.", Toast.LENGTH_SHORT).show()
                 }
                 .setNegativeButton("취소", null)
                 .show()
@@ -918,7 +918,7 @@ class MapActivity : AppCompatActivity() {
 
             override fun onFail(errorCode: Int, errorMsg: String?) {
                 runOnUiThread {
-                    Toast.makeText(this@MapActivity, "Tmap SDK 초기화 실패: $errorMsg", Toast.LENGTH_LONG).show()
+                    com.tmap.nda.GlassToast.makeText(this@MapActivity, "Tmap SDK 초기화 실패: $errorMsg", Toast.LENGTH_LONG).show()
                     startWithoutTmapSdk("초기화 실패 $errorCode $errorMsg")
                 }
             }
@@ -1120,7 +1120,7 @@ class MapActivity : AppCompatActivity() {
                     PopupCard.Option("경유지 추가", true) {
                         PendingWaypointRequest.put(existing)
                         NavLogger.d(this, "[경유지추가][티맵화면] '${existing.name}' 요청 남기고 카카오 안내 화면으로 복귀")
-                        Toast.makeText(this, "'${existing.name}' 경유지로 추가 중...", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(this, "'${existing.name}' 경유지로 추가 중...", Toast.LENGTH_SHORT).show()
                         finish()
                     },
                     PopupCard.Option("새 목적지로") { startGuidanceToQuickSlot(existing) }
@@ -1305,7 +1305,7 @@ class MapActivity : AppCompatActivity() {
     private fun showFullSearchHistoryDialog() {
         var history = getSearchHistory()
         if (history.isEmpty()) {
-            Toast.makeText(this, "최근 목적지가 없습니다", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "최근 목적지가 없습니다", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -1921,7 +1921,7 @@ class MapActivity : AppCompatActivity() {
         fun goDirectly(index: Int) {
             if (index == CLEAR_OPTION_INDEX && saveToSlot != null) {
                 QuickSlotStore.clearRoutePreference(this, saveToSlot)
-                Toast.makeText(this, "${picked.name}의 저장된 이동방식을 지웠어요.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "${picked.name}의 저장된 이동방식을 지웠어요.", Toast.LENGTH_SHORT).show()
                 return
             }
             if (saveToSlot != null) {
@@ -1931,7 +1931,7 @@ class MapActivity : AppCompatActivity() {
                 // saveToSlot이 있는 경우(=저장 전용 메뉴로 들어온 경우)엔 저장만 하고
                 // 안내는 시작하지 않음. #문제시 원복
                 QuickSlotStore.updateRoutePreference(this, saveToSlot, optionPriorities[index].name, optionAvoidOptions[index])
-                Toast.makeText(this, "${picked.name}의 이동방식을 \"${optionLabels[index]}\"로 저장했어요.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "${picked.name}의 이동방식을 \"${optionLabels[index]}\"로 저장했어요.", Toast.LENGTH_SHORT).show()
                 return
             }
             startKakaoOverlayGuidance(
@@ -2027,7 +2027,7 @@ class MapActivity : AppCompatActivity() {
     ) { uri ->
         if (uri != null) {
             val ok = SettingsBackup.restoreFromUri(this, uri)
-            Toast.makeText(
+            com.tmap.nda.GlassToast.makeText(
                 this,
                 if (ok) "설정을 복원했습니다. 앱을 다시 시작해주세요." else "복원 실패 - 올바른 백업 파일인지 확인해주세요.",
                 Toast.LENGTH_LONG
@@ -2480,7 +2480,7 @@ class MapActivity : AppCompatActivity() {
                     if (query.isNotBlank()) {
                         performDestinationSearch(query)
                     } else {
-                        Toast.makeText(this, "카카오 키 저장됨", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(this, "카카오 키 저장됨", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -2517,7 +2517,7 @@ class MapActivity : AppCompatActivity() {
             val offHits = com.tmap.nda.naver.OfflinePlaceSearch.search(this, query, offLat, offLon)
             NavLogger.d(this, "[오프라인검색] 첫 화면 검색 '$query' → ${offHits.size}건")
             if (offHits.isEmpty()) {
-                Toast.makeText(this, "오프라인 목록에 '$query'이(가) 없어요", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(this, "오프라인 목록에 '$query'이(가) 없어요", Toast.LENGTH_LONG).show()
             } else {
                 showSearchResultsDialog(offHits)
             }
@@ -2906,7 +2906,7 @@ class MapActivity : AppCompatActivity() {
                 isAllCaps = false
                 setOnClickListener {
                     QuickSlotStore.save(this@MapActivity, slot, entry)
-                    Toast.makeText(this@MapActivity, "'${entry.name}' 저장 완료", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this@MapActivity, "'${entry.name}' 저장 완료", Toast.LENGTH_SHORT).show()
                     quickSlotPickerDialogInUse?.dismiss()
                 }
             }
@@ -2993,7 +2993,7 @@ class MapActivity : AppCompatActivity() {
             if (registeringSlot != null) {
                 QuickSlotStore.save(this@MapActivity, registeringSlot, picked)
                 pendingQuickSlotRegistration = null
-                Toast.makeText(this@MapActivity, "'${picked.name}' 등록 완료", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this@MapActivity, "'${picked.name}' 등록 완료", Toast.LENGTH_SHORT).show()
                 binding.etDestination?.apply {
                     isFocusable = false
                     isFocusableInTouchMode = false
@@ -3584,18 +3584,18 @@ class MapActivity : AppCompatActivity() {
         // 인터넷이 없고 폰에 오프라인 도로망이 있으면, 선택한 엔진과 상관없이 오프라인 길찾기를 쓰는 네이버 안내 화면으로 간다.
         val offlineGuide = com.tmap.nda.naver.OfflineRouter.shouldUse(this) && GuideEngine.isNaver(this)
         if (offlineGuide) {
-            Toast.makeText(this, "인터넷이 없어서 폰 안에서 길을 찾아요(오프라인)", Toast.LENGTH_LONG).show()
+            com.tmap.nda.GlassToast.makeText(this, "인터넷이 없어서 폰 안에서 길을 찾아요(오프라인)", Toast.LENGTH_LONG).show()
             NavLogger.d(this, "[오프라인길찾기] 인터넷 없음 - 네이버 안내 화면 + 오프라인 길로 시작: $name")
         }
         val useNaver = offlineGuide || GuideEngine.isNaver(this)
         val nativeAppKey = getKakaoNativeAppKey()
         if (useNaver) {
             if (!offlineGuide && !com.tmap.nda.naver.NaverDirectionsClient.hasKeys(this)) {
-                Toast.makeText(this, "네이버 Key ID/Secret을 먼저 입력하세요.", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(this, "네이버 Key ID/Secret을 먼저 입력하세요.", Toast.LENGTH_LONG).show()
                 return
             }
         } else if (nativeAppKey.isBlank()) {
-            Toast.makeText(this, "카카오 네이티브 앱 키를 먼저 입력하세요.", Toast.LENGTH_LONG).show()
+            com.tmap.nda.GlassToast.makeText(this, "카카오 네이티브 앱 키를 먼저 입력하세요.", Toast.LENGTH_LONG).show()
             return
         }
 
@@ -3636,7 +3636,7 @@ class MapActivity : AppCompatActivity() {
             // isKakaoGuidanceStarting 체크를 isRequestingKakaoRoute=true 대입보다
             // 먼저 하도록 순서를 바꿔서 원천 차단.) #문제시 원복
             NavLogger.d(this, "카카오 안내 시작 진행 중 - 중복 요청 무시: $name")
-            Toast.makeText(this, "안내 준비 중입니다. 잠시만 기다려줘", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "안내 준비 중입니다. 잠시만 기다려줘", Toast.LENGTH_SHORT).show()
             return
         }
         isRequestingKakaoRoute = true
@@ -3682,7 +3682,7 @@ class MapActivity : AppCompatActivity() {
         val nativeAppKey = getKakaoNativeAppKey()
 
         if (nativeAppKey.isBlank()) {
-            Toast.makeText(
+            com.tmap.nda.GlassToast.makeText(
                 this,
                 "카카오 네이티브 앱 키를 먼저 입력하세요.",
                 Toast.LENGTH_LONG
@@ -3724,7 +3724,7 @@ class MapActivity : AppCompatActivity() {
                     "KNSDK 초기화 실패: $errorMessage"
                 )
 
-                Toast.makeText(
+                com.tmap.nda.GlassToast.makeText(
                     this,
                     "카카오내비 초기화 실패: $errorMessage",
                     Toast.LENGTH_LONG
@@ -3743,12 +3743,12 @@ class MapActivity : AppCompatActivity() {
             val restKey = getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
                 .getString("kakao_rest_api_key", null)
             if (restKey.isNullOrBlank()) {
-                Toast.makeText(this, "카카오 REST API 키를 먼저 입력하세요.", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(this, "카카오 REST API 키를 먼저 입력하세요.", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             val (curLat, curLon) = resolveCurrentWgs84LatLon()
             if (curLat == null || curLon == null) {
-                Toast.makeText(this, "현재 위치를 확인할 수 없습니다", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "현재 위치를 확인할 수 없습니다", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             // v: 재억 재지적(2026-08-28) - 카테고리(주변) 검색 결과도 팝업 없이 곧바로
@@ -3822,7 +3822,7 @@ class MapActivity : AppCompatActivity() {
         }
 
         if (startPoi == null) {
-            Toast.makeText(this, "GPS 확인 중입니다...", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "GPS 확인 중입니다...", Toast.LENGTH_SHORT).show()
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 requestKakaoRoute(name, goalLat, goalLon)
             }, 1000)
@@ -3855,7 +3855,7 @@ class MapActivity : AppCompatActivity() {
             runOnUiThread {
                 if (error != null || trip == null) {
                     NavLogger.e(this, "카카오 경로요청 실패: ${error?.msg ?: "알 수 없는 오류"}")
-                    Toast.makeText(this, "경로 탐색 실패: ${error?.msg ?: "알 수 없는 오류"}", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "경로 탐색 실패: ${error?.msg ?: "알 수 없는 오류"}", Toast.LENGTH_SHORT).show()
                     isRequestingKakaoRoute = false
                     hideKakaoOverlay()
                 } else {
@@ -3867,7 +3867,7 @@ class MapActivity : AppCompatActivity() {
                     val naviView = recreateKakaoNaviView()
                     if (naviView == null) {
                         NavLogger.e(this, "KNNaviView 생성 실패")
-                        Toast.makeText(this, "카카오내비 화면 생성 실패", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(this, "카카오내비 화면 생성 실패", Toast.LENGTH_SHORT).show()
                         isRequestingKakaoRoute = false
                         hideKakaoOverlay()
                         return@runOnUiThread
@@ -4551,14 +4551,14 @@ class MapActivity : AppCompatActivity() {
                         }
                         binding.btnGpsStatus.text = "탐색 중"
                         binding.btnGpsStatus.setTextColor(android.graphics.Color.YELLOW)
-                        Toast.makeText(this, "GPS 새로고침", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(this, "GPS 새로고침", Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
                         NavLogger.e(this, "[GPS] 새로고침 실패: ${e.message}")
                     }
                 }
                 binding.tvConnectionStatus.setOnClickListener {
                     requestUdpRefresh(this)
-                    Toast.makeText(this, "콤마 연결 새로고침", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "콤마 연결 새로고침", Toast.LENGTH_SHORT).show()
                 }
 
                 try {
@@ -4987,6 +4987,17 @@ class MapActivity : AppCompatActivity() {
             val sinceLast = now - lastOrientationRecreateAtMs
             if (sinceLast < 1500) {
                 NavLogger.e(this, "[화면방향] 가로<->세로 변경 감지했지만 직전 재생성 후 ${sinceLast}ms밖에 안 지나서 무시함(연속 오탐 의심)")
+                // 재억 제보(2026-12-15): 태블릿(원래 세로 기기)에서 앱을 켜면 세로로 만들어졌다가 가로로 돌아가는데,
+                // 이 무시 때문에 세로 배치(검색창 대신 돋보기)가 가로 화면에 굳었음. 무시만 하고 끝내지 않고,
+                // 잠시 뒤에도 실제 방향과 만든 배치가 다르면 그때 한 번 다시 만듦(그 사이 되돌아왔으면 아무 일 없음). #문제시 원복
+                window.decorView.postDelayed({
+                    if (!isFinishing && !isDestroyed &&
+                        resources.configuration.orientation != inflatedOrientation) {
+                        lastOrientationRecreateAtMs = System.currentTimeMillis()
+                        NavLogger.d(this, "[화면방향] 무시했던 방향 변경이 그대로라서 화면 배치를 다시 만듦")
+                        recreate()
+                    }
+                }, 1700L)
                 return
             }
             lastOrientationRecreateAtMs = now
@@ -5284,6 +5295,28 @@ class MapActivity : AppCompatActivity() {
             NavLogger.d(this, "[신호등Tmap] getObservableTrafficSignalData() 구독 성공")
         } catch (e: Exception) {
             NavLogger.e(this, "[신호등Tmap] 구독 실패(리플렉션): ${e.message}")
+        }
+        // 시험(2026-12-15): SDK가 신호 서비스를 아무도 안 켜줌 → 우리가 직접 initialize. 열쇠(bizToken)는 SDK 키로 시도(안 될 수 있음).
+        try {
+            val pkg = "com.tmapmobility.tmap.sdk.cits."
+            fun px(n: String, h: (String, Array<Any?>?) -> Any?): Any =
+                java.lang.reflect.Proxy.newProxyInstance(classLoader, arrayOf(Class.forName(pkg + n))) { _, m, a -> h(m.name, a) }
+            val logI = px("CITSLogInterface") { n, a ->
+                if (n == "isEnabled") true else { NavLogger.d(this, "[신호등CITS] $n ${a?.joinToString(" ")}"); null } }
+            val prefs = getSharedPreferences("cits_probe", MODE_PRIVATE)
+            val dataI = px("CITSDataInterface") { n, a -> when (n) {
+                "getStoredVersion" -> prefs.getString("v", "") ; "getStoredData" -> prefs.getString("d", "")
+                "saveStoreData" -> { prefs.edit().putString("v", a?.get(0) as? String).putString("d", a?.get(1) as? String).apply(); null }
+                else -> null } }
+            val keyForToken = getSharedPreferences("TmapNdaPrefs", MODE_PRIVATE).getString("APP_KEY", "") ?: ""
+            val tokenI = px("CITSTokenProvider") { _, _ -> NavLogger.d(this, "[신호등CITS] 열쇠 요청됨"); keyForToken }
+            val repoCls = Class.forName(pkg + "CITSRepository")
+            val prod = Class.forName(pkg + "CITSServerType").enumConstants!!.first { it.toString() == "PROD" }
+            val init = repoCls.methods.first { it.name == "initialize" && it.parameterTypes.size == 7 }
+            init.invoke(null, applicationContext, logI, dataI, tokenI, prod, true, true)
+            NavLogger.d(this, "[신호등CITS] initialize 호출함")
+        } catch (e: Throwable) {
+            NavLogger.d(this, "[신호등CITS] initialize 실패: ${e.javaClass.simpleName} ${e.cause?.message ?: e.message}")
         }
         try {
             val inst = Class.forName("com.tmapmobility.tmap.sdk.cits.CITSRepository").getField("INSTANCE").get(null)

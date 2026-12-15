@@ -184,7 +184,7 @@ object AutoUpdater {
                         // 기존처럼 조용히 넘어감. #문제시 원복
                         NavLogger.d(context, "[업데이트확인] 이미 최신 버전 토스트 표시")
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(context, "이미 최신 버전입니다 (v$currentVersion)", Toast.LENGTH_SHORT).show()
+                            com.tmap.nda.GlassToast.makeText(context, "이미 최신 버전입니다 (v$currentVersion)", Toast.LENGTH_SHORT).show()
                         }
                     }
                 } else {
@@ -192,7 +192,7 @@ object AutoUpdater {
                     DiscordReporter.reportUpdateFailure(context, "업데이트 확인 HTTP 실패 code=${connection.responseCode}")
                     if (isManual) {
                         withContext(Dispatchers.Main) {
-                            Toast.makeText(context, "업데이트 확인 실패 (HTTP ${connection.responseCode})", Toast.LENGTH_SHORT).show()
+                            com.tmap.nda.GlassToast.makeText(context, "업데이트 확인 실패 (HTTP ${connection.responseCode})", Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -202,7 +202,7 @@ object AutoUpdater {
                 DiscordReporter.reportUpdateFailure(context, "업데이트 확인 예외: ${e.message}")
                 if (isManual) {
                     withContext(Dispatchers.Main) {
-                        Toast.makeText(context, "업데이트 확인 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(context, "업데이트 확인 실패: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -311,10 +311,10 @@ object AutoUpdater {
     private fun downloadAndInstall(context: Context, downloadUrl: String, version: String) {
         if (isDownloading(context)) {
             NavLogger.d(context, "[업데이트확인] 이미 받는 중이라 새로 받지 않음")
-            Toast.makeText(context, "이미 받는 중이에요. 알림창에서 진행 상황을 볼 수 있어요", Toast.LENGTH_LONG).show()
+            com.tmap.nda.GlassToast.makeText(context, "이미 받는 중이에요. 알림창에서 진행 상황을 볼 수 있어요", Toast.LENGTH_LONG).show()
             return
         }
-        Toast.makeText(context, "업데이트 다운로드를 시작합니다...", Toast.LENGTH_SHORT).show()
+        com.tmap.nda.GlassToast.makeText(context, "업데이트 다운로드를 시작합니다...", Toast.LENGTH_SHORT).show()
 
         val fileName = "RusiWay_$version.apk"
         val destinationDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
@@ -396,7 +396,7 @@ object AutoUpdater {
                         }
                         try {
                             context.startActivity(settingsIntent)
-                            Toast.makeText(context, "허용 후 다시 '업데이트 확인'을 눌러주세요.", Toast.LENGTH_LONG).show()
+                            com.tmap.nda.GlassToast.makeText(context, "허용 후 다시 '업데이트 확인'을 눌러주세요.", Toast.LENGTH_LONG).show()
                         } catch (e: Exception) {
                             Log.e(TAG, "Settings intent failed", e)
                             NavLogger.e(context, "Settings intent failed: ${e.message}")
@@ -424,7 +424,7 @@ object AutoUpdater {
             }
             context.startActivity(intent)
         } catch (e: Exception) {
-            Toast.makeText(context, "업데이트 설치에 실패했습니다.", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(context, "업데이트 설치에 실패했습니다.", Toast.LENGTH_SHORT).show()
             Log.e(TAG, "Install Failed", e)
             NavLogger.e(context, "Install Failed: ${e.message}")
             DiscordReporter.reportUpdateFailure(context, "설치 실패: ${e.message}")
@@ -435,7 +435,7 @@ object AutoUpdater {
     // 보여줌 (사용자 지적: "인터넷 페이지로 보내지 말고 팝업창으로 간단하게"). GitHub
     // 릴리즈 body를 그대로 가져와서 스크롤 가능한 다이얼로그에 표시. #문제시 원복
     fun showChangelogDialog(context: android.app.Activity) {
-        Toast.makeText(context, "업데이트 내역 불러오는 중...", Toast.LENGTH_SHORT).show()
+        com.tmap.nda.GlassToast.makeText(context, "업데이트 내역 불러오는 중...", Toast.LENGTH_SHORT).show()
         CoroutineScope(Dispatchers.IO).launch {
             var body = ""
             var tag = ""

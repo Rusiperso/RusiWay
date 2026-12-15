@@ -73,12 +73,16 @@ object PopupCard {
         ))
     }
 
-    fun newCardBackground(context: Context): GradientDrawable = GradientDrawable().apply {
-        setColor(Color.parseColor("#B328282C"))
-        cornerRadius = dp(context, 20).toFloat()
+    // 리퀴드 글라스(2026-12-15): 어두운 유리색 + 위쪽 빛 번짐 + 얇은 흰 테두리. 뒤 지도가 비침.
+    // 투명도는 아래 GLASS_BASE 한 줄(앞 두 자리=불투명도)로 조절. #문제시 원복
+    const val GLASS_BASE = "#A6141A24"
+
+    fun newCardBackground(context: Context): android.graphics.drawable.Drawable = GlassDrawable().apply {
+        setColor(Color.parseColor(GLASS_BASE))
+        cornerRadius = dp(context, 22).toFloat()
     }
 
-    fun roundedFill(context: Context, colorHex: String): GradientDrawable = GradientDrawable().apply {
+    fun roundedFill(context: Context, colorHex: String): GradientDrawable = GlassDrawable(0xD0).apply {
         setColor(Color.parseColor(colorHex))
         cornerRadius = dp(context, 12).toFloat()
     }
@@ -603,6 +607,11 @@ object PopupCard {
             }
         }
         collect(panel)
+        // 재억 요청(2026-12-15): 메뉴 순서 = 설정 / 업데이트 내역 / 도움말 / 업데이트 (나머지는 그 뒤에 원래 순서대로). #문제시 원복
+        val menuOrder = listOf("btnEditKey", "btnHelp", "btnGuideHelp", "btnCheckUpdate")
+        val sortedNormal = normal.sortedBy { e -> menuOrder.indexOf(e.second).let { if (it < 0) menuOrder.size else it } }
+        normal.clear()
+        normal.addAll(sortedNormal)
 
         val host = MenuHost(activity, root)
         val menuContent = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }

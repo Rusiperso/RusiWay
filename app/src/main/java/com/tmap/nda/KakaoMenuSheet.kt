@@ -38,7 +38,7 @@ class KakaoMenuSheet(
         trackTintList = null; thumbTintList = null
         trackDrawable = android.graphics.drawable.StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_checked), pill(0xFF3F78F0.toInt()))
-            addState(intArrayOf(), pill(0xFFD9D9D9.toInt()))
+            addState(intArrayOf(), pill(0x66FFFFFF))
         }
         thumbDrawable = android.graphics.drawable.InsetDrawable(
             GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE); setSize((22 * d).toInt(), (22 * d).toInt()) }, (2 * d).toInt())
@@ -52,22 +52,22 @@ class KakaoMenuSheet(
             setPadding(0, dp(14), 0, dp(14))
             addView(LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(TextView(activity).apply { text = title; textSize = 17f; setTextColor(0xFF222222.toInt()) })
-                addView(TextView(activity).apply { text = desc; textSize = 13f; setTextColor(0xFF555555.toInt()) })
+                addView(TextView(activity).apply { text = title; textSize = 17f; setTextColor(0xFFF2F2F7.toInt()) })
+                addView(TextView(activity).apply { text = desc; textSize = 13f; setTextColor(0xFFC8C8C8.toInt()) })
             }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             addView(sw)
             setOnClickListener { sw.toggle() }
         }
     }
 
-    private fun divider() = View(activity).apply { setBackgroundColor(0xFFE3E3E3.toInt()) }
+    private fun divider() = View(activity).apply { setBackgroundColor(0x33FFFFFF) }
 
     fun show() {
         if (isShowing) return
         val sheet = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             val r = dp(24).toFloat()
-            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
+            background = GlassDrawable().apply { setColor(Color.parseColor(PopupCard.GLASS_BASE)); cornerRadii = floatArrayOf(r, r, r, r, 0f, 0f, 0f, 0f) }
             setPadding(dp(28), dp(18), dp(28), dp(22))
             isClickable = true
         }
@@ -119,7 +119,7 @@ class KakaoMenuSheet(
         // 버튼을 맨 위에 고정하고, 옵션 목록은 남는 높이 안에서 스크롤되게 함. #문제시 원복
         sheet.addView(TextView(activity).apply {
             text = "카카오 메뉴 열기"; textSize = 18f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
-            background = GradientDrawable().apply { setColor(0xFF3F78F0.toInt()); cornerRadius = dp(8).toFloat() }
+            background = GlassDrawable(0xD0).apply { setColor(0xFF3F78F0.toInt()); cornerRadius = dp(8).toFloat() }
             setPadding(0, dp(14), 0, dp(14))
             setOnClickListener { dismiss(); openKakaoMenu() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(4) })

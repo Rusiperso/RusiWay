@@ -241,13 +241,16 @@ private fun renderLaneBoxesFallback(context: android.content.Context, laneBoxCon
             gravity = android.view.Gravity.CENTER
             setPadding(20, 6, 20, 6)
             minWidth = 72
-            setBackgroundColor(
-                when {
-                    info.busType != 0 -> android.graphics.Color.parseColor("#1A3A5C")
-                    info.recommended -> android.graphics.Color.parseColor("#1B4D2C")
-                    else -> android.graphics.Color.parseColor("#333333")
-                }
-            )
+            background = com.tmap.nda.GlassDrawable().apply {
+                cornerRadius = 8f * context.resources.displayMetrics.density
+                setColor(
+                    when {
+                        info.busType != 0 -> android.graphics.Color.parseColor("#1A3A5C")
+                        info.recommended -> android.graphics.Color.parseColor("#1B4D2C")
+                        else -> android.graphics.Color.parseColor("#333333")
+                    }
+                )
+            }
         }
         val lp = android.widget.LinearLayout.LayoutParams(
             android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,

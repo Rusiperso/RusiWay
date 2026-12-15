@@ -196,10 +196,10 @@ object OfflineDataDownload {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                 val txt = cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()?.trim().orEmpty()
                 if (txt.isBlank()) {
-                    android.widget.Toast.makeText(context, "복사해 둔 글자가 없어요", android.widget.Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(context, "복사해 둔 글자가 없어요", android.widget.Toast.LENGTH_SHORT).show()
                 } else {
                     tokenField.setText(txt)
-                    android.widget.Toast.makeText(context, "열쇠를 넣었어요", android.widget.Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(context, "열쇠를 넣었어요", android.widget.Toast.LENGTH_SHORT).show()
                 }
             }
         }

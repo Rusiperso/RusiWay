@@ -52,7 +52,7 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
     private var voiceTtsOnDone: (() -> Unit)? = null
 
     private fun speakReply(text: String, onDone: (() -> Unit)? = null) {
-        Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
+        com.tmap.nda.GlassToast.makeText(activity, text, Toast.LENGTH_LONG).show()
         NavLogger.d(activity, "[음성대답] $text")
         voiceTtsOnDone = onDone
         if (onDone != null) {
@@ -159,7 +159,7 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
             speakReply("현재 위치를 아직 못 찾았어요")
             return true
         }
-        Toast.makeText(activity, "날씨 확인 중", Toast.LENGTH_SHORT).show()
+        com.tmap.nda.GlassToast.makeText(activity, "날씨 확인 중", Toast.LENGTH_SHORT).show()
         val url = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
             "&current=temperature_2m,apparent_temperature,precipitation,weather_code" +
             "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1"
@@ -371,7 +371,7 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
                 } else {
                     var prio: Int? = null
                     if (t.contains("무료")) prio = 2 else if (t.contains("고속")) prio = 1 else if (t.contains("추천")) prio = 0
-                    Toast.makeText(activity, "${entry.name}(으)로 안내", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(activity, "${entry.name}(으)로 안내", Toast.LENGTH_SHORT).show()
                     host.goFavorite(entry, prio, t.contains("바꿔"))
                 }
                 return true
@@ -881,7 +881,7 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
             kw = kw.trim().trimEnd('에', '서', '의', '를', '을')
             if (kw.isNotEmpty()) {
                 NavLogger.d(activity, "[음성명령] 주변검색: '$kw' (원문=$spoken)")
-                Toast.makeText(activity, "근처 $kw 검색", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(activity, "근처 $kw 검색", Toast.LENGTH_SHORT).show()
                 host.search(kw)
                 return true
             }
@@ -899,7 +899,7 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
                 val matched = matchFavorite(target)
                 if (matched != null) {
                     NavLogger.d(activity, "[음성명령] 즐겨찾기 안내: '${matched.name}' 방식=$priorityIndex (원문=$spoken)")
-                    Toast.makeText(activity, "${matched.name}(으)로 안내", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(activity, "${matched.name}(으)로 안내", Toast.LENGTH_SHORT).show()
                     host.goFavorite(matched, priorityIndex, isReplace)
                     return true
                 }
@@ -1016,7 +1016,7 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
         val prefs = activity.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
         val restKey = prefs.getString("kakao_rest_api_key", "") ?: ""
         if (restKey.isBlank()) { speakReply("카카오 키가 없어서 검색을 못 해요"); return true }
-        Toast.makeText(activity, "$kind 찾는 중", Toast.LENGTH_SHORT).show()
+        com.tmap.nda.GlassToast.makeText(activity, "$kind 찾는 중", Toast.LENGTH_SHORT).show()
 
         val opinetKey = prefs.getString("opinet_api_key", null)
         if (cheapest && !opinetKey.isNullOrBlank()) {

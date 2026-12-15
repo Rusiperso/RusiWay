@@ -5,7 +5,7 @@ object ParkedLocationPopup {
     fun show(context: android.app.Activity, onShowOnMap: (lat: Double, lon: Double, savedAt: Long) -> Unit) {
         val saved = ParkedLocationRepository.getConfirmedLocation(context)
         if (saved == null) {
-            android.widget.Toast.makeText(context, "저장된 주차 위치가 없습니다", android.widget.Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(context, "저장된 주차 위치가 없습니다", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         onShowOnMap(saved.lat, saved.lon, saved.savedAt)

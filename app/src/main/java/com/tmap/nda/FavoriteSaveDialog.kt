@@ -27,7 +27,7 @@ object FavoriteSaveDialog {
         if (activity.isFinishing || activity.isDestroyed) return
         val density = activity.resources.displayMetrics.density
         fun dp(v: Int) = (v * density).toInt()
-        fun box(color: Int, radiusDp: Int) = GradientDrawable().apply {
+        fun box(color: Int, radiusDp: Int) = com.tmap.nda.GlassDrawable().apply {
             setColor(color)
             cornerRadius = dp(radiusDp).toFloat()
         }
@@ -96,7 +96,7 @@ object FavoriteSaveDialog {
         fun saveInto(folderId: String, folderName: String) {
             val name = nameInput.text.toString().trim().ifBlank { entry.name }
             FavoriteFolderStore.addEntry(activity, folderId, entry.copy(name = name))
-            Toast.makeText(activity, "'$name' → $folderName 에 저장했어요", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(activity, "'$name' → $folderName 에 저장했어요", Toast.LENGTH_SHORT).show()
             dlg.dismiss()
         }
 
@@ -160,7 +160,7 @@ object FavoriteSaveDialog {
                 .setPositiveButton("만들고 저장") { _, _ ->
                     val n = input.text.toString().trim()
                     if (n.isBlank()) {
-                        Toast.makeText(activity, "폴더 이름을 적어주세요", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(activity, "폴더 이름을 적어주세요", Toast.LENGTH_SHORT).show()
                     } else {
                         val f = FavoriteFolderStore.createFolder(activity, n)
                         saveInto(f.id, f.name)

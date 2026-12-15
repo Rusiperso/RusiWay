@@ -5,6 +5,7 @@
      Tmap 전용 버튼(음소거는 카카오 자체 음소거, 설정/업데이트/앱종료는 제외)만
      빼고 뷰 ID는 최대한 동일하게 맞춤. #문제시 원복 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#080808"
@@ -31,7 +32,7 @@
         android:shadowDy="0"
         android:shadowRadius="5.5"
         android:textSize="13sp"
-        android:background="#CC000000"
+        android:background="@drawable/bg_glass_bar"
         android:paddingHorizontal="14dp"
         android:paddingVertical="8dp"
         android:visibility="gone"
@@ -46,7 +47,7 @@
         android:layout_marginTop="60dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="#CC000000"
+        android:background="@drawable/bg_glass_bar"
         android:paddingHorizontal="10dp"
         android:paddingVertical="6dp"
         android:visibility="gone">
@@ -246,7 +247,8 @@
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="10dp"
-                android:backgroundTint="#B328282C" />
+                android:background="@drawable/shape_rounded_gray"
+                app:backgroundTint="@null" />
 
             <View android:layout_width="8dp" android:layout_height="0dp"/>
 
@@ -486,7 +488,8 @@
                 android:paddingHorizontal="12dp"
                 android:text="안내 종료"
                 android:textSize="10sp"
-                android:backgroundTint="#F44336"
+                android:background="@drawable/shape_rounded_red"
+                app:backgroundTint="@null"
                 android:layout_marginEnd="10dp"/>
 
             <!-- 카메라/구간단속/방지턱 등 이벤트 - 항상 맨 끝 -->

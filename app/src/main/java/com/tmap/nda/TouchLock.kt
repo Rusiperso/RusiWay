@@ -39,12 +39,12 @@ object TouchLock {
                 text = "🔒"
                 textSize = 20f
                 gravity = Gravity.CENTER
-                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#99000000")) }
+                background = com.tmap.nda.GlassDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#99000000")) }
                 alpha = 0.85f
                 setOnClickListener {
                     locked = true
                     sync(root)
-                    Toast.makeText(ctx, "터치 잠금 (아래 🔓를 길게 누르면 풀려요)", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(ctx, "터치 잠금 (아래 🔓를 길게 누르면 풀려요)", Toast.LENGTH_SHORT).show()
                 }
             }
             val size = (46 * dp).toInt()
@@ -68,11 +68,11 @@ object TouchLock {
                 setTextColor(Color.WHITE)
                 gravity = Gravity.CENTER
                 setPadding((22 * dp).toInt(), (14 * dp).toInt(), (22 * dp).toInt(), (14 * dp).toInt())
-                background = GradientDrawable().apply { cornerRadius = 40 * dp; setColor(Color.parseColor("#CC000000")) }
+                background = com.tmap.nda.GlassDrawable().apply { cornerRadius = 40 * dp; setColor(Color.parseColor("#CC000000")) }
                 setOnLongClickListener {
                     locked = false
                     sync(root)
-                    Toast.makeText(ctx, "터치 잠금 해제", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(ctx, "터치 잠금 해제", Toast.LENGTH_SHORT).show()
                     true
                 }
             }

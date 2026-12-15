@@ -279,7 +279,7 @@ object NearbyCategoryPopup {
                         gravity = Gravity.CENTER
                         setTextColor(if (isCurrent) android.graphics.Color.parseColor("#212121") else android.graphics.Color.WHITE)
                         setTypeface(null, if (isCurrent) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-                        background = android.graphics.drawable.GradientDrawable().apply {
+                        background = com.tmap.nda.GlassDrawable().apply {
                             shape = android.graphics.drawable.GradientDrawable.OVAL
                             setColor(
                                 if (isCurrent) android.graphics.Color.parseColor(AppAccent.hex(context))
@@ -406,7 +406,7 @@ object NearbyCategoryPopup {
             val opinetKey = context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
                 .getString("opinet_api_key", null)
             if (opinetKey.isNullOrBlank()) {
-                android.widget.Toast.makeText(context, "오피넷 API 키를 설정에서 먼저 입력하세요 (opinet.co.kr 각자 발급)", android.widget.Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(context, "오피넷 API 키를 설정에서 먼저 입력하세요 (opinet.co.kr 각자 발급)", android.widget.Toast.LENGTH_LONG).show()
                 rightList.removeAllViews()
                 rightList.addView(makeRow(context, "오피넷 키 없음 - 일반 검색으로 대체", null, true, 14f) {
                     rightList.removeAllViews()

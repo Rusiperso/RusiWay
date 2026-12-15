@@ -296,7 +296,7 @@ object MiniPlayerManager {
     /** 편집모드 진입 시 재생 컨트롤 버튼들이 터치를 가로채지 않도록 잠깐 비활성화. */
     private fun openMediaApp(activity: Activity, controller: MediaController?) {
         if (controller == null) {
-            android.widget.Toast.makeText(activity, "재생 중인 음악 앱이 없어요", android.widget.Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(activity, "재생 중인 음악 앱이 없어요", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
         val pkg = controller.packageName
@@ -316,7 +316,7 @@ object MiniPlayerManager {
         } catch (e: Exception) {
             NavLogger.e(activity, "[미니플레이어] 앱 열기 실패(세션): ${e.message}")
         }
-        android.widget.Toast.makeText(activity, "음악 앱을 열 수 없어요", android.widget.Toast.LENGTH_SHORT).show()
+        com.tmap.nda.GlassToast.makeText(activity, "음악 앱을 열 수 없어요", android.widget.Toast.LENGTH_SHORT).show()
     }
 
     private fun setChildrenClickable(clickable: Boolean, vararg views: View) {

@@ -65,7 +65,7 @@ object GuideEngineSettings {
     }
 
     private fun style(v: TextView, selected: Boolean, accent: String) {
-        v.background = GradientDrawable().apply {
+        v.background = com.tmap.nda.GlassDrawable().apply {
             cornerRadius = 36f
             setColor(Color.parseColor(if (selected) accent else "#1AFFFFFF"))
         }
@@ -130,7 +130,7 @@ object GuideEngineSettings {
                 val id = naverId.text.toString().trim()
                 val secret = naverSecret.text.toString().trim()
                 if (id.isEmpty() || secret.isEmpty()) {
-                    Toast.makeText(context, "Key ID와 Key Secret을 모두 입력해주세요.", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(context, "Key ID와 Key Secret을 모두 입력해주세요.", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 NaverDirectionsClient.saveKeys(context, id, secret)
@@ -139,7 +139,7 @@ object GuideEngineSettings {
             } else {
                 val nativeKey = kakaoNative.text.toString().trim()
                 if (nativeKey.isEmpty()) {
-                    Toast.makeText(context, "카카오 네이티브 앱 키를 입력해주세요.", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(context, "카카오 네이티브 앱 키를 입력해주세요.", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
                 prefs.edit()
@@ -148,7 +148,7 @@ object GuideEngineSettings {
             }
             GuideEngine.set(context, if (naver) GuideEngine.NAVER else GuideEngine.KAKAO)
             dialog.dismiss()
-            Toast.makeText(context, "저장했어요. 앱을 다시 시작합니다.", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(context, "저장했어요. 앱을 다시 시작합니다.", Toast.LENGTH_SHORT).show()
             AppRestart.restart(context)
         }
     }

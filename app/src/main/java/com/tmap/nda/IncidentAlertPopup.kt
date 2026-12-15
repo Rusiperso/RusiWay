@@ -37,7 +37,7 @@ object IncidentAlertPopup {
                     setTypeface(null, android.graphics.Typeface.BOLD)
                     gravity = Gravity.CENTER
                     setPadding((32 * d).toInt(), (20 * d).toInt(), (32 * d).toInt(), (20 * d).toInt())
-                    background = GradientDrawable().apply { setColor(if (sound) 0xEEE24B4A.toInt() else 0xEEBA7517.toInt()); cornerRadius = 20 * d }
+                    background = com.tmap.nda.GlassDrawable(0xE0).apply { setColor(if (sound) 0xEEE24B4A.toInt() else 0xEEBA7517.toInt()); cornerRadius = 20 * d }
                 }
                 val lp = android.view.WindowManager.LayoutParams(
                     android.view.WindowManager.LayoutParams.WRAP_CONTENT,
@@ -89,7 +89,7 @@ object IncidentAlertPopup {
             setTypeface(null, android.graphics.Typeface.BOLD)
             gravity = Gravity.CENTER
             setPadding((36 * d).toInt(), (22 * d).toInt(), (36 * d).toInt(), (22 * d).toInt())
-            background = GradientDrawable().apply { setColor(if (sound) 0xEEE24B4A.toInt() else 0xEEBA7517.toInt()); cornerRadius = 20 * d }
+            background = com.tmap.nda.GlassDrawable(0xE0).apply { setColor(if (sound) 0xEEE24B4A.toInt() else 0xEEBA7517.toInt()); cornerRadius = 20 * d }
             elevation = 60 * d
             isClickable = false
         }

@@ -24,4 +24,18 @@
         <item name="android:layout_height">0.6dp</item>
         <item name="android:background">#3D3D3D</item>
     </style>
+
+    <!-- 리퀴드 글라스(2026-12-15): 설정 첫 화면(MainActivity)용 어두운 유리 바탕 테마. #문제시 원복 -->
+    <style name="Theme.RusiGlass" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowBackground">@drawable/bg_glass_backdrop</item>
+        <item name="colorPrimary">#0A84FF</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">#2A3550</item>
+        <item name="colorOnSurface">#F2F2F7</item>
+        <item name="android:textColorPrimary">#F2F2F7</item>
+        <item name="android:textColorSecondary">#C8C8D0</item>
+        <item name="android:textColorHint">#A0A8B8</item>
+        <item name="android:statusBarColor">#0E1A2E</item>
+        <item name="android:navigationBarColor">#3A2A55</item>
+    </style>
 </resources>

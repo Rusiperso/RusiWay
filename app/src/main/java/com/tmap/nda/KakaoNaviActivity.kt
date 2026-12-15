@@ -106,7 +106,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
     ) { uri ->
         if (uri != null) {
             val ok = SettingsBackup.restoreFromUri(this, uri)
-            Toast.makeText(
+            com.tmap.nda.GlassToast.makeText(
                 this,
                 if (ok) "설정을 복원했습니다. 앱을 다시 시작해주세요." else "복원 실패 - 올바른 백업 파일인지 확인해주세요.",
                 Toast.LENGTH_LONG
@@ -230,7 +230,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 NavLogger.d(this, "음성검색 결과: ${spokenList.first()}")
                 voiceAssistant.handleAlternatives(spokenList)
             } else {
-                Toast.makeText(this, "음성 인식 결과가 없습니다.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "음성 인식 결과가 없습니다.", Toast.LENGTH_SHORT).show()
             }
         }
     }
@@ -297,7 +297,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             voiceSearchLauncher.launch(intent)
         } catch (e: Exception) {
             NavLogger.e(this, "음성인식 실행 실패: ${e.message}")
-            Toast.makeText(this, "이 기기에서 음성 인식을 사용할 수 없습니다.", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "이 기기에서 음성 인식을 사용할 수 없습니다.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -432,7 +432,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             "KakaoNaviActivity: KNSDK 초기화 실패: $errorMessage"
         )
 
-        Toast.makeText(
+        com.tmap.nda.GlassToast.makeText(
             this,
             "카카오내비 초기화 실패: $errorMessage",
             Toast.LENGTH_LONG
@@ -878,7 +878,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     textSize = 22f
                     gravity = android.view.Gravity.CENTER
                     setPadding(56, 28, 56, 28)
-                    background = android.graphics.drawable.GradientDrawable().apply {
+                    background = com.tmap.nda.GlassDrawable().apply {
                         setColor(android.graphics.Color.parseColor("#CC1A1A1A"))
                         cornerRadius = 28f
                         setStroke(2, android.graphics.Color.parseColor("#66FFFFFF"))
@@ -1059,7 +1059,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         }
 
         if (startPoi == null) {
-            Toast.makeText(this, "GPS 확인 중입니다...", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "GPS 확인 중입니다...", Toast.LENGTH_SHORT).show()
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 if (!isFinishing) resolveCurrentPositionThenRequestRoute(destName, destLat, destLon, finishOnFailure)
             }, 1000)
@@ -1074,7 +1074,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             runOnUiThread {
                 if (error != null || trip == null) {
                     NavLogger.e(this, "카카오 경로요청 실패: ${error?.msg ?: "알 수 없는 오류"}")
-                    Toast.makeText(this, "경로 탐색 실패: ${error?.msg ?: "알 수 없는 오류"}", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "경로 탐색 실패: ${error?.msg ?: "알 수 없는 오류"}", Toast.LENGTH_SHORT).show()
                     if (finishOnFailure) finish()
                     return@runOnUiThread
                 }
@@ -1227,7 +1227,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     textSize = 16f
                     gravity = android.view.Gravity.CENTER
                     setPadding(PopupCard.dp(this@KakaoNaviActivity, 22), PopupCard.dp(this@KakaoNaviActivity, 12), PopupCard.dp(this@KakaoNaviActivity, 22), PopupCard.dp(this@KakaoNaviActivity, 12))
-                    background = android.graphics.drawable.GradientDrawable().apply {
+                    background = com.tmap.nda.GlassDrawable().apply {
                         setColor(android.graphics.Color.parseColor("#E61B2430"))
                         cornerRadius = PopupCard.dp(this@KakaoNaviActivity, 22).toFloat()
                     }
@@ -1719,11 +1719,11 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         binding.btnGpsStatus?.setOnClickListener {
             try { locationManager?.removeUpdates(this) } catch (_: Exception) {}
             startRealtimeGpsForwarding()
-            Toast.makeText(this, "GPS 새로고침", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "GPS 새로고침", Toast.LENGTH_SHORT).show()
         }
         binding.tvConnectionStatus?.setOnClickListener {
             requestUdpRefresh(this)
-            Toast.makeText(this, "콤마 연결 새로고침", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "콤마 연결 새로고침", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1819,7 +1819,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         binding.btnCheckUpdate?.setOnClickListener {
             NavLogger.d(this, "[업데이트확인] 버튼 클릭됨(카카오화면)")
             binding.svSecondaryPanel?.visibility = View.GONE
-            Toast.makeText(this, "업데이트 확인 중...", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "업데이트 확인 중...", Toast.LENGTH_SHORT).show()
             AutoUpdater.checkForUpdates(this, isManual = true)
         }
         // v3.10: GitHub 브라우저 대신 앱 안 팝업으로 (사용자 지적 2번). #문제시 원복
@@ -1838,7 +1838,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     )
                 )
             } catch (e: Exception) {
-                Toast.makeText(this, "도움말을 열 수 없습니다: ${e.message}", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "도움말을 열 수 없습니다: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
         binding.btnDeleteAllLogs?.setOnClickListener {
@@ -1848,7 +1848,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 .setMessage("저장된 로그 파일을 전부 삭제할까요? 되돌릴 수 없습니다.")
                 .setPositiveButton("삭제") { _, _ ->
                     NavLogger.deleteAllLogFiles(this)
-                    Toast.makeText(this, "로그를 전부 삭제했습니다.", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "로그를 전부 삭제했습니다.", Toast.LENGTH_SHORT).show()
                 }
                 .setNegativeButton("취소", null)
                 .show()
@@ -1936,7 +1936,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).edit()
                 .putBoolean("kakao_muted", kakaoMuted).apply()
             updateMuteButtonStyle()
-            Toast.makeText(this, if (kakaoMuted) "카카오 안내음성 음소거" else "카카오 안내음성 켜짐", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, if (kakaoMuted) "카카오 안내음성 음소거" else "카카오 안내음성 켜짐", Toast.LENGTH_SHORT).show()
         }
 
         binding.btnOpenSearch?.setOnClickListener {
@@ -2180,7 +2180,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             .setItems(items) { _, which ->
                 val (_, slot) = slotLabels[which]
                 QuickSlotStore.save(this, slot, entry)
-                Toast.makeText(this, "'${entry.name}' 저장됨", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "'${entry.name}' 저장됨", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("취소", null)
             .show()
@@ -2189,7 +2189,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
     private fun showFullSearchHistoryDialog() {
         var history = SearchHistoryStore.get(this)
         if (history.isEmpty()) {
-            Toast.makeText(this, "최근 목적지가 없습니다", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "최근 목적지가 없습니다", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -2851,7 +2851,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             // 예전처럼 바로 물어보고, 여러 개면 어느 걸 뺄지(또는 전부 뺄지) 고르게 함. #문제시 원복
             when {
                 activeWaypoints.isEmpty() -> {
-                    Toast.makeText(this, "등록된 경유지가 없습니다", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "등록된 경유지가 없습니다", Toast.LENGTH_SHORT).show()
                 }
                 activeWaypoints.size == 1 -> {
                     android.app.AlertDialog.Builder(this, R.style.RoundedDialogTheme)
@@ -2889,7 +2889,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 .getString("kakao_rest_api_key", null) ?: return@setOnClickListener
             val (curLat, curLon) = resolveCurrentWgs84LatLonForSearch()
             if (curLat == null || curLon == null) {
-                Toast.makeText(this, "현재 위치를 확인할 수 없습니다", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "현재 위치를 확인할 수 없습니다", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             // v: 재억 제보(2026-08-26) - 안내 중일 때 진행/역방향 표시가 안 뜬다는 지적 -
@@ -2948,7 +2948,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
 
         val card = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            background = android.graphics.drawable.GradientDrawable().apply {
+            background = com.tmap.nda.GlassDrawable().apply {
                 setColor(android.graphics.Color.parseColor("#B328282C"))
                 cornerRadius = dp(20).toFloat()
             }
@@ -2989,7 +2989,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 } else {
                     setTextColor(android.graphics.Color.parseColor("#DDDDDD"))
                 }
-                background = android.graphics.drawable.GradientDrawable().apply {
+                background = com.tmap.nda.GlassDrawable().apply {
                     setColor(android.graphics.Color.parseColor(if (which == 0) "#FFD54F" else "#1AFFFFFF"))
                     cornerRadius = dp(12).toFloat()
                 }
@@ -3020,7 +3020,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             setTextColor(android.graphics.Color.parseColor("#DDDDDD"))
             textSize = 14f
             setPadding(0, dp(13), 0, dp(13))
-            background = android.graphics.drawable.GradientDrawable().apply {
+            background = com.tmap.nda.GlassDrawable().apply {
                 setColor(android.graphics.Color.parseColor("#1AFFFFFF"))
                 cornerRadius = dp(12).toFloat()
             }
@@ -3059,7 +3059,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
     ): Boolean {
         if (currentDestLat.isNaN() || currentDestLon.isNaN()) {
             NavLogger.e(this, "[$logTag] 현재 목적지 정보가 없어 취소")
-            Toast.makeText(this, "$logTag 실패: 목적지 정보 없음", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "$logTag 실패: 목적지 정보 없음", Toast.LENGTH_SHORT).show()
             return false
         }
         var startPoi: KNPOI? = null
@@ -3087,7 +3087,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             }
         }
         if (startPoi == null) {
-            Toast.makeText(this, "GPS 확인 중입니다. 잠시 후 다시 시도해주세요", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "GPS 확인 중입니다. 잠시 후 다시 시도해주세요", Toast.LENGTH_SHORT).show()
             return false
         }
 
@@ -3101,7 +3101,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         val routeDesc = (listOf("현재위치") + waypoints.map { it.name } + currentDestName).joinToString(" -> ")
         NavLogger.d(this, "[$logTag] 요청: $routeDesc (경유지 ${waypoints.size}개)")
         if (addedName != null) {
-            Toast.makeText(this, "'$addedName' 경유지로 추가 중...", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "'$addedName' 경유지로 추가 중...", Toast.LENGTH_SHORT).show()
         }
 
         // v: 재억 제보(2026-08-22) - 리플렉션 방식이 실제 기기에서 "메서드를 못 찾음"으로
@@ -3112,7 +3112,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             runOnUiThread {
                 if (error != null || trip == null) {
                     NavLogger.e(this, "[$logTag] 경로 재계산 실패: ${error?.msg ?: "알 수 없는 오류"}")
-                    Toast.makeText(this, "$logTag 실패: ${error?.msg ?: "알 수 없는 오류"}", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "$logTag 실패: ${error?.msg ?: "알 수 없는 오류"}", Toast.LENGTH_SHORT).show()
                     return@runOnUiThread
                 }
                 try {
@@ -3124,7 +3124,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     activeWaypoints.clear()
                     activeWaypoints.addAll(waypoints)
                     syncWaypointsToIntent()
-                    Toast.makeText(
+                    com.tmap.nda.GlassToast.makeText(
                         this,
                         when {
                             addedName != null -> "'$addedName' 경유지로 추가됨 (총 ${waypoints.size}개)"
@@ -3154,7 +3154,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     }
                 } catch (e: Exception) {
                     NavLogger.e(this, "[$logTag] guideNewDestinations 예외: ${e.message}")
-                    Toast.makeText(this, "$logTag 실패(화면 반영 오류)", Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(this, "$logTag 실패(화면 반영 오류)", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -3222,7 +3222,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
 
     private fun startParkedCarView(lat: Double, lon: Double, savedAt: Long) {
         if (isGuidanceRunningNow()) {
-            Toast.makeText(this, "길안내 중에는 쓸 수 없어요", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "길안내 중에는 쓸 수 없어요", Toast.LENGTH_SHORT).show()
             return
         }
         naviView.mapComponent.mapView ?: return
@@ -3243,7 +3243,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             android.widget.FrameLayout.LayoutParams.MATCH_PARENT, android.widget.FrameLayout.LayoutParams.MATCH_PARENT))
 
         val timeText = java.text.SimpleDateFormat("M월 d일 a h:mm", java.util.Locale.KOREAN).format(java.util.Date(savedAt))
-        Toast.makeText(this, "내 차 위치 ($timeText 저장)", Toast.LENGTH_LONG).show()
+        com.tmap.nda.GlassToast.makeText(this, "내 차 위치 ($timeText 저장)", Toast.LENGTH_LONG).show()
         val (btnW, btnH) = parkedButtonSize()
         val close = android.widget.TextView(this).apply {
             text = "닫기"; textSize = 14f; gravity = android.view.Gravity.CENTER
@@ -3362,11 +3362,11 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             } catch (e: Exception) {
                 NavLogger.e(this, "[내차위치] 따라가기 전환 실패: ${e.message}")
             }
-            Toast.makeText(this, "내 위치를 따라가요", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "내 위치를 따라가요", Toast.LENGTH_SHORT).show()
         } else {
             val (la, lo) = resolveCurrentWgs84LatLonForSearch()
             if (la == null || lo == null) {
-                Toast.makeText(this, "현재 위치를 아직 못 받았어요", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "현재 위치를 아직 못 받았어요", Toast.LENGTH_SHORT).show()
                 return
             }
             parkedGpsStep = 1
@@ -3380,7 +3380,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             parkedOverlay?.me = p
             parkedHandler.postDelayed({ if (parkedActive && parkedGpsStep == 1) moveParkedCamera(p) }, 500L)
             parkedHandler.postDelayed({ if (parkedActive && parkedGpsStep == 1) moveParkedCamera(p) }, 1300L)
-            Toast.makeText(this, "현재 위치로 이동", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "현재 위치로 이동", Toast.LENGTH_SHORT).show()
         }
         updateParkedGpsStyle()
     }
@@ -3702,7 +3702,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
 
         val card = android.widget.LinearLayout(this).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            background = android.graphics.drawable.GradientDrawable().apply {
+            background = com.tmap.nda.GlassDrawable().apply {
                 // v19.3.74: 재억 요청 - 다른 팝업들과 통일성 있게 다시 70% 반투명(#B3)으로.
                 setColor(android.graphics.Color.parseColor("#B328282C"))
                 cornerRadius = dp(20).toFloat()
@@ -3754,7 +3754,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 textSize = 13f
                 gravity = android.view.Gravity.CENTER
                 setPadding(dp(4), dp(9), dp(4), dp(9))
-                background = android.graphics.drawable.GradientDrawable().apply {
+                background = com.tmap.nda.GlassDrawable().apply {
                     cornerRadius = dp(12).toFloat()
                 }
                 isClickable = true
@@ -3940,7 +3940,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             setTextColor(android.graphics.Color.parseColor("#DDDDDD"))
             textSize = 14f
             setPadding(0, dp(13), 0, dp(13))
-            background = android.graphics.drawable.GradientDrawable().apply {
+            background = com.tmap.nda.GlassDrawable().apply {
                 setColor(android.graphics.Color.parseColor("#1AFFFFFF"))
                 cornerRadius = dp(12).toFloat()
             }
@@ -3969,7 +3969,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             setTypeface(null, android.graphics.Typeface.BOLD)
             textSize = 14f
             setPadding(0, dp(13), 0, dp(13))
-            background = android.graphics.drawable.GradientDrawable().apply {
+            background = com.tmap.nda.GlassDrawable().apply {
                 setColor(android.graphics.Color.parseColor("#FFD54F"))
                 cornerRadius = dp(12).toFloat()
             }
@@ -4208,7 +4208,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         // 카카오 화면 그대로 쓰도록, 폰 안에서 만든 길을 카카오 SDK에 넣는 방식(KakaoRouteSynth)을 먼저 쓴다. 이 분기는 꺼 둠.
         if (false && saveToSlot == null && com.tmap.nda.naver.OfflineRouter.shouldUse(this)) {
             NavLogger.d(this, "[오프라인길찾기] 카카오 화면에서 인터넷 없음 - 오프라인 안내 화면으로 넘김: ${picked.name}")
-            Toast.makeText(this, "인터넷이 없어서 폰 안에서 길을 찾아요(오프라인)", Toast.LENGTH_LONG).show()
+            com.tmap.nda.GlassToast.makeText(this, "인터넷이 없어서 폰 안에서 길을 찾아요(오프라인)", Toast.LENGTH_LONG).show()
             startActivity(Intent(this, NaverNaviActivity::class.java).apply {
                 putExtra("dest_name", picked.name)
                 putExtra("dest_lat", picked.lat)
@@ -4236,7 +4236,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         fun goDirectly(index: Int) {
             if (index == CLEAR_OPTION_INDEX && saveToSlot != null) {
                 QuickSlotStore.clearRoutePreference(this, saveToSlot)
-                Toast.makeText(this, "${picked.name}의 저장된 이동방식을 지웠어요.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "${picked.name}의 저장된 이동방식을 지웠어요.", Toast.LENGTH_SHORT).show()
                 return
             }
             if (saveToSlot != null) {
@@ -4244,7 +4244,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 // 고르면 저장과 동시에 무조건 경로 변경까지 실행해버렸음(재억 지적). 저장
                 // 전용으로 들어온 경우엔 저장만 하고 지금 안내 중인 경로는 그대로 둠. #문제시 원복
                 QuickSlotStore.updateRoutePreference(this, saveToSlot, optionPriorities[index].name, optionAvoidOptions[index])
-                Toast.makeText(this, "${picked.name}의 이동방식을 \"${optionLabels[index]}\"로 저장했어요.", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this, "${picked.name}의 이동방식을 \"${optionLabels[index]}\"로 저장했어요.", Toast.LENGTH_SHORT).show()
                 return
             }
             applyRouteOption(optionPriorities[index], optionAvoidOptions[index])
@@ -4459,7 +4459,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             val (offLat, offLon) = resolveCurrentWgs84LatLonForSearch()
             val offHits = com.tmap.nda.naver.OfflinePlaceSearch.search(this, query, offLat, offLon)
             if (offHits.isEmpty()) {
-                Toast.makeText(this, "오프라인 목록에 '$query'이(가) 없어요", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(this, "오프라인 목록에 '$query'이(가) 없어요", Toast.LENGTH_LONG).show()
             } else {
                 showInPlaceSearchResultsDialog(offHits)
             }
@@ -4468,11 +4468,11 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         val restKey = getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
             .getString("kakao_rest_api_key", "") ?: ""
         if (restKey.isBlank()) {
-            Toast.makeText(this, "카카오 REST API 키가 없어 - 티맵 화면에서 검색을 한 번 먼저 설정해줘.", Toast.LENGTH_LONG).show()
+            com.tmap.nda.GlassToast.makeText(this, "카카오 REST API 키가 없어 - 티맵 화면에서 검색을 한 번 먼저 설정해줘.", Toast.LENGTH_LONG).show()
             return
         }
         if (page == 1) {
-            Toast.makeText(this, "검색 중: $query", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(this, "검색 중: $query", Toast.LENGTH_SHORT).show()
         }
         // v9.5: 재억 요청 - MapActivity(Tmap화면)와 동일한 이유로 현재 위치 기준
         // 거리순 정렬 추가. 위치를 못 구하면 좌표 없이 기존처럼 검색. #문제시 원복
@@ -4514,10 +4514,10 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 } else emptyList()
                 runOnUiThread {
                     if (offFallback.isNotEmpty()) {
-                        Toast.makeText(this@KakaoNaviActivity, "검색이 안 돼서 폰 안의 목록으로 찾았어요", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색이 안 돼서 폰 안의 목록으로 찾았어요", Toast.LENGTH_SHORT).show()
                         showInPlaceSearchResultsDialog(offFallback)
                     } else {
-                        Toast.makeText(this@KakaoNaviActivity, "검색 실패: ${e.message}", Toast.LENGTH_SHORT).show()
+                        com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 실패: ${e.message}", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
@@ -4525,7 +4525,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             override fun onResponse(call: Call, response: okhttp3.Response) {
                 response.use {
                     if (!it.isSuccessful) {
-                        runOnUiThread { Toast.makeText(this@KakaoNaviActivity, "검색 실패(${it.code})", Toast.LENGTH_SHORT).show() }
+                        runOnUiThread { com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 실패(${it.code})", Toast.LENGTH_SHORT).show() }
                         return@use
                     }
                     val json = JSONObject(it.body?.string() ?: "{}")
@@ -4594,19 +4594,19 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         searchHttpClient.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 NavLogger.e(this@KakaoNaviActivity, "카카오 종류검색 요청 실패: ${e.message}")
-                runOnUiThread { Toast.makeText(this@KakaoNaviActivity, "검색 실패: ${e.message}", Toast.LENGTH_SHORT).show() }
+                runOnUiThread { com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 실패: ${e.message}", Toast.LENGTH_SHORT).show() }
             }
 
             override fun onResponse(call: Call, response: okhttp3.Response) {
                 response.use {
                     if (!it.isSuccessful) {
-                        runOnUiThread { Toast.makeText(this@KakaoNaviActivity, "검색 실패(${it.code})", Toast.LENGTH_SHORT).show() }
+                        runOnUiThread { com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 실패(${it.code})", Toast.LENGTH_SHORT).show() }
                         return@use
                     }
                     val json = JSONObject(it.body?.string() ?: "{}")
                     val documents = json.optJSONArray("documents")
                     if (documents == null || documents.length() == 0) {
-                        runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else Toast.makeText(this@KakaoNaviActivity, "검색 결과 없음", Toast.LENGTH_SHORT).show() }
+                        runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 결과 없음", Toast.LENGTH_SHORT).show() }
                         return@use
                     }
                     val hits = (0 until documents.length()).map { idx ->
@@ -4639,21 +4639,21 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         searchHttpClient.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 NavLogger.e(this@KakaoNaviActivity, "카카오 주소검색 요청 실패: ${e.message}")
-                runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else Toast.makeText(this@KakaoNaviActivity, "검색 결과 없음: $query", Toast.LENGTH_SHORT).show() }
+                runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 결과 없음: $query", Toast.LENGTH_SHORT).show() }
             }
 
             override fun onResponse(call: Call, response: okhttp3.Response) {
                 response.use {
                     if (!it.isSuccessful) {
                         NavLogger.e(this@KakaoNaviActivity, "카카오 주소검색 실패 code=${it.code}")
-                        runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else Toast.makeText(this@KakaoNaviActivity, "검색 결과 없음: $query", Toast.LENGTH_SHORT).show() }
+                        runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 결과 없음: $query", Toast.LENGTH_SHORT).show() }
                         return@use
                     }
                     val json = JSONObject(it.body?.string() ?: "{}")
                     val documents = json.optJSONArray("documents")
                     if (documents == null || documents.length() == 0) {
                         NavLogger.d(this@KakaoNaviActivity, "카카오 주소검색도 결과 없음: query=$query")
-                        runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else Toast.makeText(this@KakaoNaviActivity, "검색 결과 없음: $query", Toast.LENGTH_SHORT).show() }
+                        runOnUiThread { if (offlineAddrHits.isNotEmpty()) showInPlaceSearchResultsDialog(offlineAddrHits) else com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "검색 결과 없음: $query", Toast.LENGTH_SHORT).show() }
                         return@use
                     }
                     val hits = (0 until documents.length()).map { idx ->
@@ -4722,7 +4722,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             if (registeringSlot != null) {
                 QuickSlotStore.save(this@KakaoNaviActivity, registeringSlot, picked)
                 pendingQuickSlotRegistration = null
-                Toast.makeText(this@KakaoNaviActivity, "'${picked.name}' 등록 완료", Toast.LENGTH_SHORT).show()
+                com.tmap.nda.GlassToast.makeText(this@KakaoNaviActivity, "'${picked.name}' 등록 완료", Toast.LENGTH_SHORT).show()
                 binding.etDestination?.apply {
                     isFocusable = false
                     isFocusableInTouchMode = false

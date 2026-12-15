@@ -105,7 +105,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:layout_gravity="bottom"
-        android:background="#EE111111"
+        android:background="@drawable/bg_glass_panel"
         android:padding="12dp"
         android:elevation="12dp"
         android:visibility="gone">
@@ -180,7 +180,8 @@
                 android:layout_marginStart="8dp"
                 android:text="닫기"
                 android:textSize="12sp"
-                android:backgroundTint="#555555" />
+                android:background="@drawable/shape_rounded_gray"
+                app:backgroundTint="@null" />
         </LinearLayout>
 
         <ListView
@@ -213,7 +214,7 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:layout_gravity="bottom"
-        android:background="#EE1B5E20"
+        android:background="@drawable/bg_glass_green"
         android:padding="10dp"
         android:elevation="10dp"
         android:gravity="center_vertical"
@@ -239,7 +240,8 @@
             android:layout_height="wrap_content"
             android:text="안내 종료"
             android:textSize="11sp"
-            android:backgroundTint="#F44336" />
+            android:background="@drawable/shape_rounded_red"
+            app:backgroundTint="@null" />
     </LinearLayout>
 
     <!-- v5.4: 세로모드 티맵 화면에 차선안내+신호등 바가 아예 없었음(사용자 요청 - 차선
@@ -252,7 +254,7 @@
         android:layout_marginTop="60dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="#CC000000"
+        android:background="@drawable/bg_glass_bar"
         android:paddingHorizontal="10dp"
         android:paddingVertical="6dp"
         android:visibility="gone">
@@ -300,7 +302,8 @@
             android:layout_gravity="top|end"
             android:layout_margin="12dp"
             android:text="안내 종료"
-            android:backgroundTint="#F44336" />
+            android:background="@drawable/shape_rounded_red"
+            app:backgroundTint="@null" />
     </FrameLayout>
 
     <!-- ===== 상단 HUD 바 (가로모드와 동일한 패턴) ===== -->
@@ -456,7 +459,8 @@
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:paddingHorizontal="8dp"
-                android:backgroundTint="#B328282C"
+                android:background="@drawable/shape_rounded_gray"
+                app:backgroundTint="@null"
                 android:layout_marginEnd="8dp"/>
 
             <LinearLayout

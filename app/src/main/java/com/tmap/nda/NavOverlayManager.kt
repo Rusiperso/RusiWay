@@ -383,7 +383,7 @@ object NavOverlayManager {
         chipViews.forEach { (pct, tv) ->
             val on = cur == pct && liveScaleH == pct
             tv.setTextColor(if (on) Color.parseColor("#13264A") else Color.WHITE)
-            tv.background = GradientDrawable().apply {
+            tv.background = com.tmap.nda.GlassDrawable().apply {
                 cornerRadius = 40f
                 setColor(if (on) Color.WHITE else Color.parseColor("#D913264A"))
             }
@@ -601,7 +601,7 @@ object NavOverlayManager {
             orientation = LinearLayout.VERTICAL
             val pad = dp(18)
             setPadding(pad, pad, pad, pad)
-            background = GradientDrawable().apply {
+            background = com.tmap.nda.GlassDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(21).toFloat()
                 setColor(Color.parseColor("#E613264A"))

@@ -17,7 +17,7 @@ object CarrotSettingsLink {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://$host:7000")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (e: Exception) {
-            Toast.makeText(context, "브라우저를 열 수 없어요", Toast.LENGTH_SHORT).show()
+            com.tmap.nda.GlassToast.makeText(context, "브라우저를 열 수 없어요", Toast.LENGTH_SHORT).show()
         }
     }
 

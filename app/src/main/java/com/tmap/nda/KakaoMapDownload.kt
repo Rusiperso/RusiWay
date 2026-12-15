@@ -193,7 +193,7 @@ object KakaoMapDownload {
                 return@setOnClickListener
             }
             if (!KakaoSdkState.initialized) {
-                Toast.makeText(context, "카카오 길안내를 한 번 켠 뒤에 눌러주세요", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(context, "카카오 길안내를 한 번 켠 뒤에 눌러주세요", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             button.text = "중지"
@@ -258,7 +258,7 @@ object KakaoMapDownload {
         positive.setOnClickListener {
             if (running) return@setOnClickListener
             if (!onWifi(activity)) {
-                Toast.makeText(activity, "와이파이에 연결한 뒤에 받아주세요", Toast.LENGTH_LONG).show()
+                com.tmap.nda.GlassToast.makeText(activity, "와이파이에 연결한 뒤에 받아주세요", Toast.LENGTH_LONG).show()
                 return@setOnClickListener
             }
             positive.isEnabled = false

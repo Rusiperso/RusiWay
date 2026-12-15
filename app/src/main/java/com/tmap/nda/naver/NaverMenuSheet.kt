@@ -147,13 +147,13 @@ class NaverMenuSheet(
     private fun segmented(options: List<String>, selected: Int, onPick: (Int) -> Unit): View {
         val row = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = GradientDrawable().apply { setColor(0x1AFFFFFF); cornerRadius = dp(22).toFloat() }
+            background = com.tmap.nda.GlassDrawable().apply { setColor(0x1AFFFFFF); cornerRadius = dp(22).toFloat() }
             setPadding(dp(4), dp(4), dp(4), dp(4))
         }
         val cells = ArrayList<TextView>()
         fun paint(sel: Int) {
             cells.forEachIndexed { i, tv ->
-                tv.background = if (i == sel) GradientDrawable().apply { setColor(0x40FFFFFF); cornerRadius = dp(18).toFloat() } else null
+                tv.background = if (i == sel) com.tmap.nda.GlassDrawable().apply { setColor(0x40FFFFFF); cornerRadius = dp(18).toFloat() } else null
                 tv.setTextColor(if (i == sel) ink else sub)
             }
         }
@@ -215,7 +215,7 @@ class NaverMenuSheet(
 
         s.addView(LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER
-            background = GradientDrawable().apply { setColor(0xFFE5483D.toInt()); cornerRadius = dp(14).toFloat() }
+            background = com.tmap.nda.GlassDrawable(0xD8).apply { setColor(0xFFE5483D.toInt()); cornerRadius = dp(14).toFloat() }
             setPadding(0, dp(15), 0, dp(15))
             addView(ImageView(activity).apply { setImageBitmap(NaverMapIcons.menuNav(dp(22), Color.WHITE, filled = true)) }, LinearLayout.LayoutParams(dp(22), dp(22)))
             addView(TextView(activity).apply {
@@ -280,7 +280,7 @@ class NaverMenuSheet(
         addView(TextView(activity).apply { text = name; textSize = 14f; setTextColor(sub); setPadding(dp(4), dp(14), 0, dp(6)) })
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply { setColor(0x1AFFFFFF); cornerRadius = dp(16).toFloat() }
+            background = com.tmap.nda.GlassDrawable().apply { setColor(0x1AFFFFFF); cornerRadius = dp(16).toFloat() }
             setPadding(dp(16), dp(4), dp(16), dp(4))
         }
         rows.forEachIndexed { i, v ->

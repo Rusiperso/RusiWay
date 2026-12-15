@@ -235,7 +235,7 @@ object VolumeHelper {
                 indicator.invoke(target)
             } else {
                 try {
-                    android.widget.Toast.makeText(context, "길안내 음량 ${target}%", android.widget.Toast.LENGTH_SHORT).show()
+                    com.tmap.nda.GlassToast.makeText(context, "길안내 음량 ${target}%", android.widget.Toast.LENGTH_SHORT).show()
                 } catch (_: Exception) { /* 토스트 실패는 무시 */ }
             }
         } catch (e: Exception) {
