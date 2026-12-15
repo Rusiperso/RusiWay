@@ -1465,6 +1465,10 @@ class KakaoGuidanceDelegate(
         // 걸렀지 "안내시작/종료/경로변경" 같은 잡다한 멘트는 못 걸렀음). 켜져 있으면 회전
         // (Turn)/안전정보(Safety, SchoolZone, BusLaneGuide)/경고(Alert, Alram)만 남기고
         // 나머지(시작/종료 멘트, 경로 재탐색 알림, 하이패스 등)는 막음. #문제시 원복
+        // 2026-12-14 재억 지시: 카메라·방지턱 같은 안전정보 멘트는 티맵 정보로 우리가 직접 말하므로(TmapSafetyVoice) 카카오 Safety·SchoolZone 멘트는 막음. 회전(Turn) 등은 그대로. #문제시 원복: TmapSafetyVoice.ENABLED=false
+        if (TmapSafetyVoice.ENABLED && (voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_SchoolZone)) {
+            allow = false
+        }
         val minimalGuideEnabled = context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
             .getBoolean("kakao_minimal_guide_enabled", false)
         if (allow && minimalGuideEnabled) {
@@ -1495,8 +1499,10 @@ class KakaoGuidanceDelegate(
             val isTurn = voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Turn
             val isSafety = voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety
             if (allow && (isTurn || isSafety)) {
-                val fast = SdiDataRepository.kakaoRoadLimitSpeed >= 80
-                val stages = if (fast) intArrayOf(2000, 1000, 300) else intArrayOf(300, 100)
+                // 2026-12-14 재억 지시: 기준 80->100, 시내 500·300·잠시 후(100m) 3번 / 고속(100 이상) 2km·1km·500m·잠시 후(100m) 4번. #문제시 원복: 80 / (2000,1000,300) / (300,100)
+                // 시내/고속 기준은 티맵 도로 제한속도(콤마로 보내는 값과 같은 것)로 봄(재억 지시 2026-12-14: 안전정보는 티맵만). #문제시 원복: kakaoRoadLimitSpeed
+                val fast = SdiDataRepository.roadLimitSpeed >= 100
+                val stages = if (fast) intArrayOf(2000, 1000, 500, 100) else intArrayOf(500, 300, 100)
                 val dist: Int
                 val key: Int
                 if (isTurn) {
@@ -1521,6 +1527,10 @@ class KakaoGuidanceDelegate(
                     if (isTurn) { lastMinimalTurnKey = key; minimalTurnStageUsed = used } else { lastMinimalGuideCameraKey = key; minimalCameraStageUsed = used }
                 }
             }
+        }
+        // 최소 안내가 켜져 있으면 위에서 allow를 다시 계산하므로, 안전정보 멘트 차단은 여기서 한 번 더 확정. #문제시 원복
+        if (TmapSafetyVoice.ENABLED && (voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_SchoolZone)) {
+            allow = false
         }
         if (!allow) {
             newData.clear()

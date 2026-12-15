@@ -363,6 +363,11 @@ class UdpSenderService : Service() {
     // v: 재억 지적(2026-09-02) - 카카오 판정과 어긋나는 값도 이만큼 계속 유지되면 결국 반영.
     // "영구 거부"를 없애기 위한 상한. 실주행 로그상 옆도로 오매칭은 값이 계속 튀어서 이 시간을
     // 못 채우고, 진짜 제한속도 변화(100->80 등)는 계속 유지되므로 정상 반영됨. #문제시 원복
+    // 2026-12-14 재억 지시: 제한속도에 카카오 값을 섞는 부분(카카오 기준 보류·카카오 우선·카카오 TBT로 진출 판단·카메라 제한 무시)을
+    // 전부 끄고 티맵 값만 씀(7월 이전 방식). 다시 섞으려면 true. #문제시 원복: false -> true
+    private val KAKAO_MIX_LIMIT = false
+    // 2026-12-14 재억 지시: 제한속도가 낮아질 때 4.5초/25초 기다리던 확인 규칙도 끄고 티맵 값을 바로 반영(초기 방식). #문제시 원복: false -> true
+    private val LIMIT_DROP_WAIT = false
     private val LIMIT_CHANGE_HOLD_MS = 6_000L
     private val LIMIT_RISE_HOLD_MS = 1_500L
     private val LIMIT_BIG_DROP_HOLD_MS = 20_000L
@@ -847,7 +852,7 @@ class UdpSenderService : Service() {
                         // 여기도 동일하게 적용. pending 상태는 realRoadLimit 경로와 공유해도
                         // 안전함(둘 다 "지금 도로의 기본 제한속도"라는 같은 개념을 다른 소스에서
                         // 가져오는 것뿐이라, 어느 쪽에서 오든 똑같이 연속 확인이 필요함). #문제시 원복
-                        val routeExpectsExitOrTurnSoonForLimitSpeed = KakaoRouteDataRepository.tbtDist < 500 &&
+                        val routeExpectsExitOrTurnSoonForLimitSpeed = KAKAO_MIX_LIMIT && KakaoRouteDataRepository.tbtDist < 500 &&
                             KakaoRouteDataRepository.tbtTurnType in setOf(12, 13, 6, 7, 101, 102)
                         val nearManeuverPointForLimitSpeed = routeExpectsExitOrTurnSoonForLimitSpeed &&
                             KakaoRouteDataRepository.tbtDist in 0..GENERAL_ROAD_LIMIT_TBT_NEAR_THRESHOLD_M
@@ -872,7 +877,7 @@ class UdpSenderService : Service() {
                         }
                         // v: 재억 재설명(2026-09-02) - 카카오 안내 중이고 카카오 기준 본선 직진
                         // 중이면, 티맵이 낮은 값을 아무리 여러 번 줘도 받아들이지 않음. #문제시 원복
-                        val kakaoGuidingForLimitSpeed = KakaoRouteDataRepository.isFresh()
+                        val kakaoGuidingForLimitSpeed = KAKAO_MIX_LIMIT && KakaoRouteDataRepository.isFresh()
                         val kakaoBlocksForLimitSpeed = kakaoGuidingForLimitSpeed &&
                             generalRoadLimitSpeed > 0 &&
                             currentLimitSpeed != generalRoadLimitSpeed &&
@@ -896,7 +901,7 @@ class UdpSenderService : Service() {
                                 )
                             }
                             null
-                        } else if (currentLimitSpeed < generalRoadLimitSpeed && !nearManeuverPointForLimitSpeed) {
+                        } else if (LIMIT_DROP_WAIT && currentLimitSpeed < generalRoadLimitSpeed && !nearManeuverPointForLimitSpeed) {
                             if (currentLimitSpeed == pendingGeneralRoadLimit) {
                                 pendingGeneralRoadLimitCount++
                             } else {
@@ -984,7 +989,7 @@ class UdpSenderService : Service() {
                             // 경로엔 그 이벤트가 없다면, 카메라 정보 자체는 그대로 내보내되(콤마가
                             // nSdiType/nSdiDist로 알아서 판단) 도로제한속도까지 끌어내리지는 않음.
                             // 카카오 안내 중이 아니면 예전 동작 그대로. #문제시 원복
-                            val kakaoGuidingNowForCamera = KakaoRouteDataRepository.isFresh()
+                            val kakaoGuidingNowForCamera = KAKAO_MIX_LIMIT && KakaoRouteDataRepository.isFresh()
                             if (kakaoGuidingNowForCamera && !kakaoConfirmsSafetyEventNow()) {
                                 if (System.currentTimeMillis() - lastCameraLimitBlockLogTime > 5000L) {
                                     lastCameraLimitBlockLogTime = System.currentTimeMillis()
@@ -1067,7 +1072,7 @@ class UdpSenderService : Service() {
                         // 검증 없이 그대로 받아들이는 사고가 있었음(로그: 실제 회전까지 9km 넘게
                         // 남았는데 tbtDist=0으로 찍혀 분기 오매칭 방어가 통째로 꺼짐 - 60->40 급감속).
                         // tbtDist=0은 "코앞"이 아니라 "값을 못 읽음"으로 보고 제외. #문제시 원복
-                        val routeExpectsExitOrTurnSoon = KakaoRouteDataRepository.tbtDist in 1 until 500 &&
+                        val routeExpectsExitOrTurnSoon = KAKAO_MIX_LIMIT && KakaoRouteDataRepository.tbtDist in 1 until 500 &&
                             KakaoRouteDataRepository.tbtTurnType in setOf(12, 13, 6, 7, 101, 102)
                         val nearManeuverPoint = routeExpectsExitOrTurnSoon &&
                             KakaoRouteDataRepository.tbtDist in 1..GENERAL_ROAD_LIMIT_TBT_NEAR_THRESHOLD_M
@@ -1085,7 +1090,7 @@ class UdpSenderService : Service() {
                         }
                         // v: 재억 재설명(2026-09-02) - limitSpeed 경로와 동일하게, 카카오 기준
                         // 본선 직진 중이면 티맵 엔진의 하향 값도 받아들이지 않음. #문제시 원복
-                        val kakaoBlocksForRealLimit = KakaoRouteDataRepository.isFresh() &&
+                        val kakaoBlocksForRealLimit = KAKAO_MIX_LIMIT && KakaoRouteDataRepository.isFresh() &&
                             generalRoadLimitSpeed > 0 &&
                             realRoadLimit != generalRoadLimitSpeed &&
                             !kakaoVetsLimitChange(realRoadLimit, generalRoadLimitSpeed, nearManeuverPoint)
@@ -1106,7 +1111,7 @@ class UdpSenderService : Service() {
                                 )
                             }
                             null
-                        } else if (realRoadLimit < generalRoadLimitSpeed && !nearManeuverPoint) {
+                        } else if (LIMIT_DROP_WAIT && realRoadLimit < generalRoadLimitSpeed && !nearManeuverPoint) {
                             if (realRoadLimit == pendingGeneralRoadLimit) {
                                 pendingGeneralRoadLimitCount++
                             } else {
@@ -1157,12 +1162,7 @@ class UdpSenderService : Service() {
                         if (roadLimitSpeed > 0) lastRoadLimitUpdateTime = System.currentTimeMillis()
                         if (generalRoadLimitSpeed > 0) lastGeneralRoadLimitUpdateTime = System.currentTimeMillis()
                     }
-                    if (roadLimitSpeed > 0 && System.currentTimeMillis() - lastRoadLimitUpdateTime > 8000) {
-                        roadLimitSpeed = 0
-                    }
-                    if (generalRoadLimitSpeed > 0 && System.currentTimeMillis() - lastGeneralRoadLimitUpdateTime > 8000) {
-                        generalRoadLimitSpeed = 0
-                    }
+                    // 2026-12-14 재억 지시: 8초 동안 새 값이 없으면 0으로 지우던 규칙을 없앰(카카오 전 방식: 값이 들어오면 새 값이 올 때까지 유지). #문제시 원복: 위 두 if(8000) 복원
 
                     // v: 사용자 제보 - "60도로인데 80으로 잡고 간다". 원인 추정: sdiSpeedLimit(카메라
                     // 개별 제한속도, 예: 구간단속 80)이 roadLimitSpeed(=openpilot에 nRoadLimitSpeed로
@@ -1185,7 +1185,7 @@ class UdpSenderService : Service() {
                     // 즉 나빠질 일은 없고, 게터가 확정되는 순간 자동으로 카카오 우선이 됨.
                     // 단, 이번 프레임에 카메라 개별 제한속도(sdiSpeedLimit)가 잡혀 있으면
                     // 그건 카메라 감속용이라 덮지 않음(기존 동작 유지). #문제시 원복
-                    val kakaoGuidingNow = KakaoRouteDataRepository.isFresh()
+                    val kakaoGuidingNow = KAKAO_MIX_LIMIT && KakaoRouteDataRepository.isFresh()
                     val kakaoLimitFresh = SdiDataRepository.isKakaoRoadLimitFresh()
                     val cameraLimitActiveNow = lastSdiJsonStr != null &&
                         JSONObject(lastSdiJsonStr!!).optInt("nSdiSpeedLimit", 0) >= 30
@@ -1213,6 +1213,12 @@ class UdpSenderService : Service() {
                     // 2026-10-09 깜빡이 켜기 시험: 켜져 있을 때만 콤마가 자동 차선변경 중 차량 깜빡이를 켬(차종별 번호는 콤마가 정함). #문제시 원복
                     json.put("autoBlinker", if (getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("auto_blinker_enabled", false)) 1 else 0)
                     if (autoNaviDrive) json.put("nRoadClass", LaneSignalRepository.roadCategory)
+                    // 2026-12-14 차선 정보(기록 전용): 차선 개수와 추천 차선(왼쪽부터 1/0). 콤마가 안내 바뀔 때 기록만 하고 동작엔 안 씀. #문제시 원복
+                    if (LaneSignalRepository.isFresh()) {
+                        val laneList = LaneSignalRepository.lanes
+                        json.put("laneN", laneList.size)
+                        json.put("laneRec", laneList.joinToString("") { if (it.recommended) "1" else "0" })
+                    }
 
                     // 3. secondSDIInfo (GRT47과 동일하게 nSdiPlus... 접두어로 추가)
                     val sdiPlusObj = bundle.get("secondSDIInfo")
@@ -1825,6 +1831,14 @@ class UdpSenderService : Service() {
             OpenpilotStateRepository.updateState(carrot2, ip, trafficState, xState, active)
             // 차량 속도(콤마 v_ego_kph) - GPS가 끊긴 터널에서 추측 주행에 쓴다. #문제시 원복
             if (json.has("v_ego_kph")) OpenpilotStateRepository.setVehicleSpeed(json.optDouble("v_ego_kph", 0.0) / 3.6)
+            // 콤마 자체 GPS(2026-12-14): 받기만 하고 로그로 남김(아직 위치 보정엔 안 씀) - 폰 GPS와 비교해 쓸지 정하려는 용도. #문제시 원복: 이 블록 제거
+            try {
+                val g = json.optJSONArray("gps")
+                if (g != null && g.length() >= 6) {
+                    OpenpilotStateRepository.updateNdaGps(g.getDouble(0), g.getDouble(1), g.getDouble(2), g.getDouble(3), g.getDouble(4), g.getDouble(5), g.optLong(6, System.currentTimeMillis()))
+                    NavLogger.dThrottled(this@UdpSenderService, "comma_gps", 5_000L, "[콤마GPS] lat=${g.getDouble(0)} lon=${g.getDouble(1)} 속도=${g.getDouble(3)} 방향=${g.getDouble(4)} 정확도=${g.getDouble(5)}m")
+                }
+            } catch (_: Exception) {}
             lastPacketReceivedTime = System.currentTimeMillis()
             }
         } catch (e: Exception) {

@@ -386,6 +386,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         // 재억 요청(2026-11-09): 카카오 길안내가 시작되면 사용자 음소거 설정과 무관하게 티맵 음성은 0. 끝나면(onDestroy) 원래 설정대로 복귀. #문제시 원복
         VolumeHelper.tmapForcedMute = true
         applyTmapMute(true)
+        TmapSafetyVoice.start(this) // 2026-12-14. #문제시 원복
         kakaoMuted = sharedPref.getBoolean("kakao_muted", false)
 
         // v3.13: 카카오 길안내 시작할 때마다 볼륨이 100%로 리셋되던 문제 - 저장해둔 값으로 다시 맞춤.
@@ -5647,6 +5648,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             }
             val speedKph = (location.speed * 3.6).toInt()
             binding.tvCurrentSpeed?.text = speedKph.toString()
+            TmapSafetyVoice.tick(this) // 2026-12-14: 카메라·방지턱 멘트는 티맵 정보로 직접 말함(카카오 Safety 멘트는 막음). #문제시 원복
             // v: 재억 재제보 - judgeOverSpeedAlert를 다시 켜서 카카오 자체 음성 안내(+ 카카오
             // 자체 경고음)가 살아났으므로, 우리 자체 경고음(checkOverSpeedWarning, 300~500m/100m
             // "띵띵" 반복 톤)을 카카오 화면에서 같이 울리면 중복이라 꺼둠(호출 자체를 뺌). 티맵
@@ -5730,6 +5732,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         try {
             val sharedPref = getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
             VolumeHelper.tmapForcedMute = false
+            TmapSafetyVoice.stop()
             val muted = sharedPref.getBoolean("tmap_muted", false)
             val vol = if (muted) 0 else VolumeHelper.guideVolumePercent(this)
             VolumeHelper.setTmapVolume(this, vol)
