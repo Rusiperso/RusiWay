@@ -184,7 +184,7 @@ object AutoUpdater {
                         // 기존처럼 조용히 넘어감. #문제시 원복
                         NavLogger.d(context, "[업데이트확인] 이미 최신 버전 토스트 표시")
                         withContext(Dispatchers.Main) {
-                            com.tmap.nda.GlassToast.makeText(context, "이미 최신 버전입니다 (v$currentVersion)", Toast.LENGTH_SHORT).show()
+                            com.tmap.nda.GlassToast.makeText(context, "이미 최신 버전입니다 (v${publicVersion(currentVersion)})", Toast.LENGTH_SHORT).show()
                         }
                     }
                 } else {
