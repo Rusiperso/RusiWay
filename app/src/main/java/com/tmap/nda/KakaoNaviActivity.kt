@@ -469,6 +469,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
     private fun setupContentAndStart(destName: String, destLat: Double, destLon: Double, routePriorityName: String?) {
         binding = ActivityKakaoNaviBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        TopBarEventFit.install(this) // 2026-12-15 이벤트 칩이 뜰 때 집/회사/메뉴 잠시 숨김. #문제시 원복: 이 줄 제거
         inflatedOrientation = resources.configuration.orientation
         naviView = binding.naviView
         // v19.3.25: 재억 제보 - "제한속도 60인데 61km/h만 돼도 카메라 500m 전부터 계속

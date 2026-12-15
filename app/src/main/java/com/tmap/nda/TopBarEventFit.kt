@@ -1,0 +1,81 @@
+package com.tmap.nda
+
+import android.app.Activity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.HorizontalScrollView
+
+/**
+ * 상단바 맨 끝 이벤트 칩("과속" 등)이 뜰 때 줄이 화면 폭을 넘치면, 집 → 회사 → 메뉴 순으로 필요한 만큼만 잠시 숨기고
+ * 이벤트가 사라지면 바로 되돌린다(2026-12-15 재억 지시, 리허설 폰에서 칩이 잘림). 폭이 넉넉하면 아무것도 안 숨긴다.
+ * 티맵·카카오·네이버 화면이 같은 id를 쓰므로 한 곳에서 처리. #문제시 원복: 각 화면의 TopBarEventFit.install 호출 제거
+ */
+object TopBarEventFit {
+    private const val OURS = 0x7f0f0000 // setTag용 키(리소스 id 아님, 이 앱에서 안 겹치는 값)
+
+    fun install(activity: Activity) {
+        try {
+            val scroll = activity.findViewById<HorizontalScrollView>(R.id.llTopBarRow) ?: return
+            val row = scroll.getChildAt(0) as? ViewGroup ?: return
+            val tv = activity.findViewById<View>(R.id.tvTopBarEvent)
+            val iv = activity.findViewById<View>(R.id.ivTopBarEvent)
+            val candidates = listOfNotNull(
+                activity.findViewById<View>(R.id.btnHomeQuickSlot),
+                activity.findViewById<View>(R.id.btnWorkQuickSlot),
+                activity.findViewById<View>(R.id.btnMoreMenu)
+            )
+            if (tv == null || candidates.isEmpty()) return
+            var pending = false
+            val run = Runnable {
+                pending = false
+                try { fit(scroll, row, listOfNotNull(tv, iv), candidates) } catch (_: Throwable) {}
+            }
+            val trigger = View.OnLayoutChangeListener { _, l, t, r, b, ol, ot, orr, ob ->
+                if ((r - l) != (orr - ol) || (b - t) != (ob - ot)) {
+                    if (!pending) { pending = true; scroll.post(run) }
+                }
+            }
+            tv.addOnLayoutChangeListener(trigger)
+            iv?.addOnLayoutChangeListener(trigger)
+            scroll.addOnLayoutChangeListener(trigger)
+        } catch (_: Throwable) {}
+    }
+
+    private fun widthOf(v: View): Int {
+        v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val lp = v.layoutParams as? ViewGroup.MarginLayoutParams
+        return v.measuredWidth + (lp?.marginStart ?: 0) + (lp?.marginEnd ?: 0)
+    }
+
+    private fun fit(scroll: HorizontalScrollView, row: ViewGroup, event: List<View>, candidates: List<View>) {
+        val avail = scroll.width - scroll.paddingLeft - scroll.paddingRight
+        if (avail <= 0) return
+        val eventShown = event.any { it.visibility == View.VISIBLE }
+        val hideSet = HashSet<View>()
+        if (eventShown) {
+            // 지금 보이는 칸 + 우리가 숨겨 둔 칸이 모두 보인다고 칠 때의 전체 폭
+            var need = row.paddingLeft + row.paddingRight
+            for (i in 0 until row.childCount) {
+                val c = row.getChildAt(i)
+                val counts = c.visibility != View.GONE || c.getTag(OURS) == true
+                if (counts) need += widthOf(c)
+            }
+            for (c in candidates) {
+                if (need <= avail) break
+                val counts = c.visibility != View.GONE || c.getTag(OURS) == true
+                if (!counts) continue
+                hideSet.add(c)
+                need -= widthOf(c)
+            }
+        }
+        for (c in candidates) {
+            val ours = c.getTag(OURS) == true
+            if (c in hideSet) {
+                if (c.visibility == View.VISIBLE) { c.visibility = View.GONE; c.setTag(OURS, true) }
+            } else if (ours) {
+                c.setTag(OURS, null)
+                c.visibility = View.VISIBLE
+            }
+        }
+    }
+}

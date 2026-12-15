@@ -389,6 +389,7 @@ class MapActivity : AppCompatActivity() {
         binding = ActivityMapBinding.inflate(layoutInflater)
         setContentView(binding.root)
         StartupLogo.show(this)
+        TopBarEventFit.install(this) // 2026-12-15 이벤트 칩이 뜰 때 집/회사/메뉴 잠시 숨김. #문제시 원복: 이 줄 제거
         inflatedOrientation = resources.configuration.orientation
 
         // v2.6: 좌측 세로 패널 -> 상단 가로 바로 구조를 바꾸면서, 예전 HudScale(패널 "폭"을
