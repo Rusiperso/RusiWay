@@ -1203,7 +1203,7 @@ class UdpSenderService : Service() {
                         lastGeneralRoadLimitUpdateTime = System.currentTimeMillis()
                     }
 
-                    json.put("nRoadLimitSpeed", RoadLimitBoost.apply(this@UdpSenderService, roadLimitSpeed)) // 2026-12-15 규정속도 가산 옵션. #문제시 원복: roadLimitSpeed
+                    json.put("nRoadLimitSpeed", roadLimitSpeed)
 
                     // 자동 진출 판단용 도로 종류(0,1=고속) - 콤마가 고속도로(80 이상)는 2km 전부터
                     // 차선변경을 시작하는 데 씀. 방지턱용 roadcate와 섞이지 않게 별도 필드. #문제시 원복
@@ -2472,7 +2472,7 @@ class UdpSenderService : Service() {
                 effectiveSdiSpeedLimit = 0
             }
 
-            roadLimit.put("road_limit_speed", RoadLimitBoost.apply(this@UdpSenderService, effectiveRoadLimit)) // 2026-12-15. #문제시 원복: effectiveRoadLimit
+            roadLimit.put("road_limit_speed", effectiveRoadLimit)
             roadLimit.put("is_highway", false)
             roadLimit.put("cam_type", effectiveSdiType)
             roadLimit.put("cam_limit_speed", effectiveSdiSpeedLimit)
