@@ -70,7 +70,8 @@ object QuickIconGrid {
         if (parent != null) {
             for (t in snapTargets()) {
                 val b = boundsInParent(t, parent) ?: continue
-                return b[0]
+                // 상단바가 옆으로 밀려 칩이 화면 왼쪽 밖에 있으면 음수가 나와 아이콘이 화면 밖으로 사라졌음(12/16 김반장 제보) → 최소 기본 위치
+                return maxOf(b[0], dpPx(context, ORIGIN_X_DP))
             }
         }
         return dpPx(context, ORIGIN_X_DP)
@@ -161,6 +162,14 @@ object QuickIconGrid {
         view.post { layoutOne(context, item) }
     }
 
+    /** 화면이 다시 보일 때 보이는 아이콘 전부 자리를 다시 잡음(세로 화면에서 처음에 자리가 안 잡혀 사라져 보이던 것 대비). */
+    fun refreshAll(context: Context) {
+        registry.values.toList().forEach { item ->
+            val v = item.view
+            if (item.active && v.visibility == View.VISIBLE) v.post { layoutOne(context, item); v.alpha = 1f }
+        }
+    }
+
     private fun layoutAll(context: Context, items: List<Item>) {
         items.forEach { layoutOne(context, it) }
     }
@@ -239,8 +248,14 @@ object QuickIconGrid {
             v.y = y
         } else {
             val gap = dpPx(context, GAP_DP)
-            v.x = originX(context, parent) + (item.slot % 2) * (wPx + gap)
-            v.y = dpPx(context, ORIGIN_Y_DP) + (item.slot / 2) * (hPx + gap)
+            var dx = originX(context, parent) + (item.slot % 2) * (wPx + gap)
+            var dy = dpPx(context, ORIGIN_Y_DP) + (item.slot / 2) * (hPx + gap)
+            if (parent != null && parent.width > 0 && parent.height > 0) {
+                dx = dx.coerceIn(0f, (parent.width - wPx).toFloat().coerceAtLeast(0f))
+                dy = dy.coerceIn(0f, (parent.height - hPx).toFloat().coerceAtLeast(0f))
+            }
+            v.x = dx
+            v.y = dy
         }
     }
 

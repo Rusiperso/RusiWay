@@ -27,6 +27,19 @@ class GlassDrawable(private val maxAlpha: Int = DEFAULT_MAX_ALPHA) : GradientDra
         setStroke(maxOf(1, Math.round(Resources.getSystem().displayMetrics.density)), Color.parseColor("#66FFFFFF"))
     }
 
+    // 일부 기기(안드로이드 9)는 모서리를 안 정했을 때 getCornerRadii()가 튕김 → 직접 기억해 둠
+    private var myRadii: FloatArray? = null
+
+    override fun setCornerRadii(radii: FloatArray?) {
+        super.setCornerRadii(radii)
+        myRadii = radii?.clone()
+    }
+
+    override fun setCornerRadius(radius: Float) {
+        super.setCornerRadius(radius)
+        myRadii = null
+    }
+
     override fun setShape(shape: Int) {
         super.setShape(shape)
         shapeKind = shape
@@ -39,7 +52,7 @@ class GlassDrawable(private val maxAlpha: Int = DEFAULT_MAX_ALPHA) : GradientDra
 
     override fun draw(canvas: Canvas) {
         super.draw(canvas)
-        val radii = cornerRadii
+        val radii = myRadii
         for (g in arrayOf(sheen, rim)) {
             g.shape = shapeKind
             if (radii != null) g.cornerRadii = radii else g.cornerRadius = cornerRadius

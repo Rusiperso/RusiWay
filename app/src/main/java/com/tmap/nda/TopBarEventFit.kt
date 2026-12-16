@@ -21,8 +21,8 @@ object TopBarEventFit {
             val iv = activity.findViewById<View>(R.id.ivTopBarEvent)
             val candidates = listOfNotNull(
                 activity.findViewById<View>(R.id.btnHomeQuickSlot),
-                activity.findViewById<View>(R.id.btnWorkQuickSlot),
-                activity.findViewById<View>(R.id.btnMoreMenu)
+                activity.findViewById<View>(R.id.btnWorkQuickSlot)
+                // 12/16: 메뉴(≡) 버튼은 숨기지 않음 - 좁은 세로 화면에서 이벤트가 뜰 때마다 메뉴가 사라지던 원인
             )
             if (tv == null || candidates.isEmpty()) return
             var pending = false

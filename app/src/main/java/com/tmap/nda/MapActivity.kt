@@ -4818,6 +4818,10 @@ class MapActivity : AppCompatActivity() {
         super.onResume()
         TouchLock.attach(this) // 2026-12-15 터치잠금 버튼. #문제시 원복: 이 줄 제거
         FrameJankMonitor.reset()
+        if (::binding.isInitialized) { // 세로 화면에서 즐겨찾기·메뉴 아이콘 자리가 안 잡히던 것 대비(12/16)
+            binding.root.post { QuickIconGrid.refreshAll(this@MapActivity) }
+            binding.root.postDelayed({ QuickIconGrid.refreshAll(this@MapActivity) }, 400)
+        }
         android.view.Choreographer.getInstance().removeFrameCallback(tmapDriverFrame); android.view.Choreographer.getInstance().postFrameCallback(tmapDriverFrame)
         NavLogger.d(this, "[MapActivity lifecycle] onResume")
         // v: 신규기능(경유지/카테고리 버튼 표시 옵션) - 재억 지적으로 두 스위치로 분리.
