@@ -4193,6 +4193,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
     }
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (PhoneTouchBlock.shouldBlock(this, ev)) return true // 블랙 처리 중 폰 터치 잠금(차량 터치는 통과). #문제시 원복: 이 줄 제거
         // v: 재억 제보(2026-09-13, 크래시 로그) - 화면 회전으로 액티비티가 재구성되는
         // 타이밍에 이전 인스턴스로 터치 이벤트가 마저 전달되면서 binding이 아직
         // 초기화되기 전에 접근해 UninitializedPropertyAccessException으로 강제종료됨.
@@ -4271,7 +4272,6 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
     override fun onResume() {
         android.view.Choreographer.getInstance().removeFrameCallback(driverAnchorFrame); android.view.Choreographer.getInstance().postFrameCallback(driverAnchorFrame)
         super.onResume()
-        TouchLock.attach(this) // 2026-12-15 터치잠금 버튼. #문제시 원복: 이 줄 제거
         if (::naverMap.isInitialized) naverMap.onResume()
         NavLogger.d(this, "[lifecycle] onResume")
         startIncidents()

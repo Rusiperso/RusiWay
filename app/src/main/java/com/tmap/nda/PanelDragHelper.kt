@@ -1015,13 +1015,13 @@ object PanelDragHelper {
             setPadding(40, 0, 40, 32)
             setOnCheckedChangeListener { _, c -> pref.edit().putBoolean(CommaGpsSource.PREF, c).apply() }
         }
-        // 2026-12-15 재억 요청: 화면 터치잠금 버튼 표시. 누르는 즉시 저장. #문제시 원복
+        // 2026-12-16 재억 요청: 폰 화면 블랙 처리 중엔 폰 터치만 막기(차량 터치는 통과). 누르는 즉시 저장. #문제시 원복
         val touchLockSwitch = android.widget.Switch(context).apply {
-            text = "터치잠금 버튼 표시 (🔒 누르면 잠기고, 🔓 길게 눌러 해제)"
-            isChecked = pref.getBoolean(TouchLock.PREF_SHOW, true)
+            text = "폰 화면 블랙 중 폰 터치 잠금 (차량 터치는 그대로)"
+            isChecked = pref.getBoolean(PhoneTouchBlock.PREF, false)
             setTextColor(android.graphics.Color.WHITE)
             setPadding(40, 0, 40, 32)
-            setOnCheckedChangeListener { _, c -> pref.edit().putBoolean(TouchLock.PREF_SHOW, c).apply() }
+            setOnCheckedChangeListener { _, c -> pref.edit().putBoolean(PhoneTouchBlock.PREF, c).apply() }
         }
 
         val settingGroups = LinkedHashMap<String, List<View>>()
@@ -1060,7 +1060,8 @@ object PanelDragHelper {
             showMiniPlayerCheckBox,          // 미니 플레이어 표시
             showToggleTopPanelButtonCheckBox, // 상단바 표시/숨김 플로팅 버튼 보이기
             mapCenterModeCheckBox,            // 내 차 위치 정중앙(끄면 운전자 쪽)
-            blackScreenOnUsbConnectCheckBox   // 차량 연결시 폰 화면 블랙 처리
+            blackScreenOnUsbConnectCheckBox,  // 차량 연결시 폰 화면 블랙 처리
+            touchLockSwitch                   // 블랙 중 폰 터치 잠금(차량 터치는 그대로)
         )
         val tmapItems = listOfNotNull<View>(
             satelliteViewCheckBox,          // 티맵 위성지도 보기
@@ -1075,8 +1076,7 @@ object PanelDragHelper {
             showCancelWaypointButtonCheckBox, // 경유지 취소 버튼 표시
             detachMenuButtonCheckBox,        // 메뉴버튼 분리
             lockQuickIconsCheckBox,          // 아이콘 위치 잠금
-            lockPopupsCheckBox,              // 팝업 위치 잠금
-            touchLockSwitch                  // 터치잠금 버튼 표시
+            lockPopupsCheckBox               // 팝업 위치 잠금
         )
 
         // v: 재억 요청(2026-08-26) - 즐겨찾기 개수/길안내 음량은 아코디언 안에 넣지 않고
@@ -1494,7 +1494,7 @@ object PanelDragHelper {
                     .putBoolean("over_speed_warning_enabled", checkBox.isChecked)
                     // 12/16: 아래 반복문이 모든 스위치의 리스너를 doSave로 갈아끼우므로 여기 없으면 저장이 안 됨(콤마 GPS가 계속 꺼진 원인)
                     .putBoolean(CommaGpsSource.PREF, commaGpsSwitch.isChecked)
-                    .putBoolean(TouchLock.PREF_SHOW, touchLockSwitch.isChecked)
+                    .putBoolean(PhoneTouchBlock.PREF, touchLockSwitch.isChecked)
                     // 재억 제보(2026-11-09): 위 반복문이 모든 스위치의 리스너를 이 저장 함수로 갈아끼우는데, 폴더 스위치 값이 여기 빠져 있어 계속 꺼졌음. #문제시 원복
                     .putBoolean(QuickSlotStore.PREF_FOLDER_MODE, favFolderModeSwitch.isChecked)
                     // 저장 키(mobile_cam_slowdown_disabled)는 "꺼졌는지 여부"라 스위치 상태를

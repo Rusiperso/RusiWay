@@ -55,6 +55,7 @@ class BlackScreenOverlayService : Service() {
             "service call SurfaceFlinger 1015 i32 0; rm -f $ROOT_FLAG' </dev/null >/dev/null 2>&1 &"
         if (runRoot(on)) {
             rootModeActive = true
+            active = true
             showNotification()
             NavLogger.d(this, "[화면블랙] 차량 연결 감지 - 폰 패널만 블랙(루트 색 변환, 차량 화면 영향 없음)")
             return
@@ -74,6 +75,7 @@ class BlackScreenOverlayService : Service() {
             wm.addView(view, params)
             windowManager = wm
             overlayView = view
+            active = true
             showNotification()
             NavLogger.d(this, "[화면블랙] 차량 연결 감지 - 폰 화면 블랙 오버레이 표시")
         } catch (e: Exception) {
@@ -90,6 +92,7 @@ class BlackScreenOverlayService : Service() {
     }
 
     private fun hideOverlay() {
+        active = false
         resetRootBlack()
         val wm = windowManager
         val view = overlayView
@@ -131,6 +134,8 @@ class BlackScreenOverlayService : Service() {
         private const val CHANNEL_ID = "TmapNdaBlackScreenChannel"
         private const val NOTIFICATION_ID = 2
         @Volatile private var rootModeActive = false
+        /** 폰 화면이 실제로 블랙 처리 중인지(폰 터치 잠금이 이걸 봄) */
+        @Volatile var active = false
         private const val ROOT_FLAG = "/data/local/tmp/tmapnda_black"
     }
 }

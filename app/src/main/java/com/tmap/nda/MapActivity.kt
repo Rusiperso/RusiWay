@@ -4710,6 +4710,7 @@ class MapActivity : AppCompatActivity() {
     private var topBarSlotLabelListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
 
     override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        if (PhoneTouchBlock.shouldBlock(this, ev)) return true // 블랙 처리 중 폰 터치 잠금(차량 터치는 통과). #문제시 원복: 이 줄 제거
         if (topBarDrag?.dispatch(ev) { super@MapActivity.dispatchTouchEvent(it) } == true) return true
         if (ev.action == android.view.MotionEvent.ACTION_DOWN) {
             val panel = binding.svSecondaryPanel
@@ -4816,7 +4817,6 @@ class MapActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        TouchLock.attach(this) // 2026-12-15 터치잠금 버튼. #문제시 원복: 이 줄 제거
         FrameJankMonitor.reset()
         if (::binding.isInitialized) { // 세로 화면에서 즐겨찾기·메뉴 아이콘 자리가 안 잡히던 것 대비(12/16)
             binding.root.post { QuickIconGrid.refreshAll(this@MapActivity) }
