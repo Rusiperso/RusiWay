@@ -420,7 +420,8 @@ class MapActivity : AppCompatActivity() {
         // 카카오 개발자콘솔 "네이티브 앱 키"에 등록할 키 해시 확인용 - 세션당 1회만 로그로 남김.
         // keystore 비밀번호 없이도 "실제 폰에 설치되어 서명 검증되는 그 앱"의 정확한 해시를 얻기 위함.
         // 확인 후 이 블록은 지워도 됨(진단 전용). #문제시 원복
-        logKakaoKeyHashOnce()
+        // 12/17: 서명 읽기+계산을 화면 담당이 하던 것을 뒤쪽 작업자로 옮김(시작 지연 줄이기). #문제시 원복
+        Thread { logKakaoKeyHashOnce() }.start()
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val safeArea = insets.getInsets(
@@ -903,8 +904,19 @@ class MapActivity : AppCompatActivity() {
                     // 안전하게 통째로 제거함. #문제시 원복: 아래 git 이력에서 v14.8 이전 버전
                     // MapActivity.kt의 이 위치 코드를 참고
 
-                    startSafeDriveMode()
-                    startUdpSenderService()
+                    // 12/17: 아래 여섯 가지를 한 번에 하면 화면이 1초 넘게 멈춰서, 순서는 그대로 두고 조금씩 간격을 두고 실행.
+                    // 단계마다 걸린 시간을 [시작단계]로 남김. #문제시 원복: 예전처럼 한 줄씩 연달아 호출
+                    val stepHandler = android.os.Handler(android.os.Looper.getMainLooper())
+                    fun step(name: String, delayMs: Long, block: () -> Unit) {
+                        stepHandler.postDelayed({
+                            if (isFinishing || isDestroyed) return@postDelayed
+                            val t0 = android.os.SystemClock.elapsedRealtime()
+                            try { block() } catch (e: Throwable) { NavLogger.e(this@MapActivity, "[시작단계] $name 예외: ${e.message}") }
+                            NavLogger.d(this@MapActivity, "[시작단계] $name ${android.os.SystemClock.elapsedRealtime() - t0}ms")
+                        }, delayMs)
+                    }
+                    step("안전운행모드", 0L) { startSafeDriveMode() }
+                    step("통신서비스", 40L) { startUdpSenderService() }
                     // v4.20: getObservableLaneData() 조사 재도입 - 예전엔 startSafeDriveMode()
                     // 안(=startUdpSenderService()보다 먼저)에서 리플렉션 구독했는데, LiveData가
                     // 구독 시점에 이미 값을 갖고 있으면 observeForever()가 그 자리에서 동기적으로
@@ -912,10 +924,10 @@ class MapActivity : AppCompatActivity() {
                     // 메인 스레드에서 무거운 재귀 리플렉션이 돌 위험이 있었음(크래시 유력 원인으로
                     // 판단해서 v4.19에서 통째로 뺐었음). 이번엔 순서를 서비스 시작 뒤로 미루고,
                     // 실제 무거운 작업은 백그라운드 스레드로 넘기고, 값 1회만 받고 끝내도록 재작성. #문제시 원복
-                    setupObservableLaneDataDump()
-                    setupTrafficSignalProbe()
-                    installTmapMapTapPrompt(0)
-                    initKakaoSdkAndShowIdleMap()
+                    step("차선구독", 80L) { setupObservableLaneDataDump() }
+                    step("신호등점검", 120L) { setupTrafficSignalProbe() }
+                    step("지도터치연결", 160L) { installTmapMapTapPrompt(0) }
+                    step("카카오준비", 200L) { initKakaoSdkAndShowIdleMap() }
                 }
             }
 
@@ -1196,6 +1208,8 @@ class MapActivity : AppCompatActivity() {
         // 무조건 다시 찍고 있었음. 이건 API 시그니처 확인용 1회성 진단이라 최초 1번만 하면 충분함.
         val prefs = getSharedPreferences("nav_diag", Context.MODE_PRIVATE)
         if (prefs.getBoolean("api_candidates_dumped", false)) return
+        // 12/17: 완료 표시를 저장하는 줄이 없어서 앱 켤 때마다 100여 줄을 다시 찍고 있었음 - 처음 한 번만 하도록 표시. #문제시 원복
+        prefs.edit().putBoolean("api_candidates_dumped", true).apply()
         try {
             val keywords = listOf(
                 "search", "poi", "destination", "route", "guide", "navi", "goal",
@@ -4305,13 +4319,6 @@ class MapActivity : AppCompatActivity() {
                             loggedEdcKeySetOnce = true
                             NavLogger.d(this@MapActivity, "[차선/신호등? Tmap 전체키] ${it.keySet().sorted()}")
                         }
-                        val laneOrSignalKeys = it.keySet().filter { k ->
-                            k.contains("lane", true) || k.contains("signal", true) || k.contains("traffic", true)
-                        }
-                        if (laneOrSignalKeys.isNotEmpty()) {
-                            val dump = laneOrSignalKeys.joinToString(", ") { k -> "$k=${it.get(k)}" }
-                            NavLogger.d(this@MapActivity, "[차선/신호등? Tmap 매칭] $dump")
-                        }
                     }
 
                     // 음소거 옵션 켜져 있을 때만 강제 0. 꺼져 있으면 매 갱신마다 볼륨을 되돌리지 않도록 스킵.
@@ -4759,7 +4766,20 @@ class MapActivity : AppCompatActivity() {
     // 티맵 지도 엔진(MapEngine)의 화면 중심점(setScreenCenter)을 가로만 옮김(세로는 SDK가 정한 그대로). SDK가 중심점을 되돌리면 매 프레임 다시 맞춤.
     // 가로 화면·분할화면 아님일 때만 적용. #문제시 원복(이 블록과 onResume/onPause 호출부만 지우면 됨)
     private val TMAP_DRIVER_SIDE_X: Float
-        get() = if (getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("map_center_exact", false)) 0.5f else 0.40f
+        get() = if (centerExact()) 0.5f else 0.40f
+    // 프레임마다 설정 파일을 읽지 않도록 1초 캐시(12/17 성능). 정중앙 스위치 바꿔도 1초 안에 반영.
+    private var centerExactCache = false
+    private var centerExactAt = 0L
+    private fun centerExact(): Boolean {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - centerExactAt > 1000L) {
+            centerExactAt = now
+            centerExactCache = getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("map_center_exact", false)
+        }
+        return centerExactCache
+    }
+    private var tmapGetMapViewCls: Class<*>? = null
+    private var tmapGetMapViewM: java.lang.reflect.Method? = null
     private var tmapScreenCenterGet: java.lang.reflect.Method? = null
     private var tmapScreenCenterSet: java.lang.reflect.Method? = null
     private val tmapDriverFrame = object : android.view.Choreographer.FrameCallback {
@@ -4778,7 +4798,7 @@ class MapActivity : AppCompatActivity() {
             if (!v.isShown) return
             val mv = v.mapComponent.mapView ?: return
             val a = mv.anchor
-            val exact = getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("map_center_exact", false)
+            val exact = centerExact()
             val landscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
             val tx = if (exact) 0.5f else TMAP_DRIVER_SIDE_X
             val ty = 1f - a.y // 2026-12-14: 정중앙은 가로만, 세로는 기존(운전자 쪽 아래) 위치 유지
@@ -4795,12 +4815,16 @@ class MapActivity : AppCompatActivity() {
         try {
             if (isFinishing || isDestroyed || !::binding.isInitialized) return
             val landscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-            val exact = getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("map_center_exact", false)
+            val exact = centerExact()
             if (!landscape && !exact) return // 세로 화면은 정중앙을 켰을 때만 손댐(끄면 기존 그대로)
             if (android.os.Build.VERSION.SDK_INT >= 24 && isInMultiWindowMode) return
             applyKakaoIdleDriverSide()
             val frag = navigationFragment ?: return
-            val engine = frag.javaClass.methods.firstOrNull { it.name == "getMapView" && it.parameterCount == 0 }?.invoke(frag) ?: return
+            if (tmapGetMapViewCls !== frag.javaClass) { // 화면 객체가 바뀌면 다시 찾음
+                tmapGetMapViewCls = frag.javaClass
+                tmapGetMapViewM = frag.javaClass.methods.firstOrNull { it.name == "getMapView" && it.parameterCount == 0 }
+            }
+            val engine = tmapGetMapViewM?.invoke(frag) ?: return
             if (tmapScreenCenterGet == null) tmapScreenCenterGet = engine.javaClass.methods.firstOrNull { it.name == "getScreenCenter" && it.parameterCount == 0 }
             if (tmapScreenCenterSet == null) tmapScreenCenterSet = engine.javaClass.methods.firstOrNull { it.name == "setScreenCenter" && it.parameterCount == 1 }
             val get = tmapScreenCenterGet ?: return
@@ -4809,7 +4833,7 @@ class MapActivity : AppCompatActivity() {
             val w = binding.tmapUILayout.width
             if (w <= 0) return
             val h = binding.tmapUILayout.height
-            val targetX = (w * (if (exact) 0.5f else TMAP_DRIVER_SIDE_X)).toInt()
+            val targetX = (w * (if (exact) 0.5f else 0.40f)).toInt()
             val targetY = cur.y // 2026-12-14: 정중앙은 가로만, 세로는 SDK 기본(아래쪽) 유지
             if (kotlin.math.abs(cur.x - targetX) < 3 && kotlin.math.abs(cur.y - targetY) < 3) return
             set.invoke(engine, android.graphics.Point(targetX, targetY))
@@ -5309,7 +5333,7 @@ class MapActivity : AppCompatActivity() {
             fun px(n: String, h: (String, Array<Any?>?) -> Any?): Any =
                 java.lang.reflect.Proxy.newProxyInstance(classLoader, arrayOf(Class.forName(pkg + n))) { _, m, a -> h(m.name, a) }
             val logI = px("CITSLogInterface") { n, a ->
-                if (n == "isEnabled") true else { NavLogger.d(this, "[신호등CITS] $n ${a?.joinToString(" ")}"); null } }
+                if (n == "isEnabled") false else null }
             val prefs = getSharedPreferences("cits_probe", MODE_PRIVATE)
             val dataI = px("CITSDataInterface") { n, a -> when (n) {
                 "getStoredVersion" -> prefs.getString("v", "") ; "getStoredData" -> prefs.getString("d", "")

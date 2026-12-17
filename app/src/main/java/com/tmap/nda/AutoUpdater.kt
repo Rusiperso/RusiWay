@@ -119,12 +119,23 @@ object AutoUpdater {
         return true
     }
 
+    @Volatile private var lastAutoCheckAt = 0L
+
     fun checkForUpdates(context: Context, isManual: Boolean = false) {
         NavLogger.d(context, "[업데이트확인] checkForUpdates() 진입 isManual=$isManual")
         // 2026-12-09 재억 요청: "수동 업데이트만" 옵션을 켜면 자동 확인·알림은 건너뛰고, 메뉴에서 직접 눌렀을 때만 확인함. #문제시 원복
         if (!isManual && context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("manual_update_only", false)) {
             NavLogger.dIfChanged(context, "수동업데이트만", "[업데이트확인] 수동 업데이트만 켜져 있어 자동 확인 건너뜀")
             return
+        }
+        // 12/17: 설정 화면과 지도 화면이 거의 동시에 자동 확인을 두 번 요청해서, 20초 안의 두 번째 자동 확인은 건너뜀. #문제시 원복
+        if (!isManual) {
+            val now = android.os.SystemClock.elapsedRealtime()
+            if (lastAutoCheckAt != 0L && now - lastAutoCheckAt < 20_000L) {
+                NavLogger.d(context, "[업데이트확인] 방금 확인해서 건너뜀")
+                return
+            }
+            lastAutoCheckAt = now
         }
         if (showPendingTestIfAny(context)) return
         CoroutineScope(Dispatchers.IO).launch {
