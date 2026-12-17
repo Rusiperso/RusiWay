@@ -38,6 +38,13 @@ object TopBarEventFit {
             tv.addOnLayoutChangeListener(trigger)
             iv?.addOnLayoutChangeListener(trigger)
             scroll.addOnLayoutChangeListener(trigger)
+            // 12/17: 이벤트가 사라지면 그 칸이 GONE이라 레이아웃 변화 알림이 안 와서, 숨긴 집/회사가 영영 안 돌아왔음.
+            // 화면 어디서든 레이아웃이 바뀔 때 "이벤트 없는데 우리가 숨긴 칸이 있으면" 복귀시키도록 추가. #문제시 원복: 이 블록 제거
+            scroll.viewTreeObserver.addOnGlobalLayoutListener {
+                val eventShown = tv.visibility == View.VISIBLE || iv?.visibility == View.VISIBLE
+                val hasHidden = candidates.any { it.getTag(OURS) == true }
+                if (!eventShown && hasHidden && !pending) { pending = true; scroll.post(run) }
+            }
         } catch (_: Throwable) {}
     }
 

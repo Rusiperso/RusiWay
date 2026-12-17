@@ -376,6 +376,9 @@ class MapActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NavLogger.appContext = applicationContext
+        try { // 12/17: 시작 지연 확인용 시간 기록. #문제시 원복
+            NavLogger.d(applicationContext, "[시작시간] MapActivity.onCreate 도달 = 프로세스 시작 후 ${android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()}ms")
+        } catch (_: Exception) { }
         TmapSearchKey.ensure(applicationContext)
         // v: 재억 재제보(2026-08-30) - 15초짜리 시작 워치독으로는 "카카오 종료할 때 등"의
         // 멈춤을 못 잡아서, 앱 전체 수명 동안 계속 도는 전역 워치독(MainThreadWatchdog)으로

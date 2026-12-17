@@ -182,6 +182,11 @@ class MainActivity : AppCompatActivity() {
                     "모델=${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}"
             )
         } catch (_: Exception) { }
+        // 12/17: 카링킷에서 앱 켤 때 하얀 화면이 길어서, 프로세스가 시작된 뒤 첫 화면 생성까지 걸린 시간을 남김. #문제시 원복
+        try {
+            val sinceStart = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
+            NavLogger.d(applicationContext, "[시작시간] MainActivity.onCreate 도달 = 프로세스 시작 후 ${sinceStart}ms (이 값이 크면 앱 로딩이 느린 것, 작으면 기기 쪽 지연)")
+        } catch (_: Exception) { }
         // 미러링 앱(캐롯 캐스트 등)에서 화면이 잘리는 원인 확인용 진단 로그. #문제시 원복
         try {
             val dm = resources.displayMetrics
