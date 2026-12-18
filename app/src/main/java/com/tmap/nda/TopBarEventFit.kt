@@ -43,7 +43,8 @@ object TopBarEventFit {
             scroll.viewTreeObserver.addOnGlobalLayoutListener {
                 val eventShown = tv.visibility == View.VISIBLE || iv?.visibility == View.VISIBLE
                 val hasHidden = candidates.any { it.getTag(OURS) == true }
-                if (!eventShown && hasHidden && !pending) { pending = true; scroll.post(run) }
+                // 12/18: post로 한 프레임 늦게 복귀하면 버튼이 툭 튀므로, 그리기 전에 바로 복귀 + 부드럽게 나타나게
+                if (!eventShown && hasHidden) { try { fit(scroll, row, listOfNotNull(tv, iv), candidates) } catch (_: Throwable) {} }
             }
         } catch (_: Throwable) {}
     }
@@ -81,7 +82,9 @@ object TopBarEventFit {
                 if (c.visibility == View.VISIBLE) { c.visibility = View.GONE; c.setTag(OURS, true) }
             } else if (ours) {
                 c.setTag(OURS, null)
+                c.alpha = 0f
                 c.visibility = View.VISIBLE
+                c.animate().alpha(1f).setDuration(180).start()
             }
         }
     }
