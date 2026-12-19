@@ -339,6 +339,17 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
         })
     }
 
+    // 호출어 듣기 - 설정에서 켠 경우에만, 이 화면이 앞에 있는 동안만 동작
+    private val wakeWordListener by lazy {
+        WakeWordListener(this) { cmd ->
+            runOnUiThread {
+                if (cmd.isNotEmpty()) {
+                    if (!voiceAssistant.handle(cmd, strict = true)) startVoiceSearch()
+                } else startVoiceSearch()
+            }
+        }
+    }
+
     private fun startVoiceSearch() {
         val intent = voiceAssistant.recognizerIntent()
         try {
@@ -4282,6 +4293,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
     }
 
     override fun onResume() {
+        try { wakeWordListener.start() } catch (_: Exception) {}
         android.view.Choreographer.getInstance().removeFrameCallback(driverAnchorFrame); android.view.Choreographer.getInstance().postFrameCallback(driverAnchorFrame)
         super.onResume()
         if (::naverMap.isInitialized) naverMap.onResume()
@@ -4360,6 +4372,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
     }
 
     override fun onPause() {
+        try { wakeWordListener.stop() } catch (_: Exception) {}
         android.view.Choreographer.getInstance().removeFrameCallback(driverAnchorFrame)
         if (::naverMap.isInitialized) naverMap.onPause()
         super.onPause()

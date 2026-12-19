@@ -26,6 +26,101 @@ class WakeWordListener(
         const val DEFAULT_NAME = "헤이 루시"
         const val ACTION_TEST = "com.tmap.nda.WAKE_TEST"
         const val REQ_MIC = 7731
+        const val PREF_ALIASES_FOR = "wake_word_aliases_for"
+        const val PREF_ALIASES = "wake_word_aliases"   // 이름 등록 때 폰이 실제로 적어준 글자들(줄바꿈으로 구분)
+        @Volatile var paused = false                    // 이름 등록 중에는 평소 듣기를 멈춤
+
+        private fun normS(s: String) = s.replace(" ", "").replace(",", "").replace(".", "").lowercase()
+
+        /** 한글을 자모로 풀되 비슷한 소리(ㅐ/ㅔ, 받침 ㅇ 등)는 같게 만들어 소리 비교용으로 씀 */
+        fun sound(s: String): String {
+            val cho = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+            val jung = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
+            val jong = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"
+            val sb = StringBuilder()
+            for (ch in s) {
+                if (ch in '가'..'힣') {
+                    val c = ch - '가'
+                    val j = jung[(c % 588) / 28]
+                    sb.append(cho[c / 588].let { if (it == 'ㅇ') "" else it.toString() })
+                    sb.append(when (j) { 'ㅐ' -> 'ㅔ'; 'ㅒ' -> 'ㅖ'; 'ㅙ', 'ㅞ', 'ㅚ' -> 'ㅔ'; else -> j })
+                    val t = jong[c % 28]
+                    if (t != ' ') sb.append(t)
+                } else sb.append(ch)
+            }
+            return sb.toString()
+        }
+
+        fun editDistance(a: String, b: String): Int {
+            val d = IntArray(b.length + 1) { it }
+            for (i in 1..a.length) {
+                var prev = d[0]; d[0] = i
+                for (j in 1..b.length) {
+                    val tmp = d[j]
+                    d[j] = minOf(d[j] + 1, d[j - 1] + 1, prev + if (a[i - 1] == b[j - 1]) 0 else 1)
+                    prev = tmp
+                }
+            }
+            return d[b.length]
+        }
+
+        /**
+         * 이름 등록: 이름을 3번 말하게 하고, 폰이 그 소리를 어떤 글자로 적는지 전부 저장.
+         * 나중에 그 글자들 중 하나가 들리면 호출로 침.
+         */
+        fun register(activity: Activity, name: String, say: (String) -> Unit, done: (Int) -> Unit) {
+            val prefs = activity.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
+            if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                activity.requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+                say("마이크 권한을 허용한 뒤 다시 눌러주세요"); return
+            }
+            if (!SpeechRecognizer.isRecognitionAvailable(activity)) { say("이 기기는 음성인식을 쓸 수 없어요"); return }
+            paused = true
+            val heard = LinkedHashSet<String>()
+            val h = Handler(Looper.getMainLooper())
+            var okRounds = 0
+            var tries = 0
+            fun finish() {
+                paused = false
+                val keep = heard.filter { it.length in 2..20 }
+                prefs.edit().putString(PREF_NAME, name).putString(PREF_ALIASES_FOR, name).putString(PREF_ALIASES, keep.joinToString("\n")).apply()
+                android.util.Log.i("WakeWord", "이름 등록 '$name' → $keep")
+                say(if (keep.isEmpty()) "잘 못 들었어요. 다시 해주세요" else "등록했어요 (${keep.size}가지 소리)")
+                done(keep.size)
+            }
+            fun round() {
+                if (okRounds >= 3 || tries >= 6) { finish(); return }
+                tries++
+                say("\"$name\" 라고 말해주세요 (${okRounds + 1}/3)")
+                val r = SpeechRecognizer.createSpeechRecognizer(activity)
+                r.setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(p: Bundle?) {}
+                    override fun onBeginningOfSpeech() {}
+                    override fun onRmsChanged(v: Float) {}
+                    override fun onBufferReceived(b: ByteArray?) {}
+                    override fun onEndOfSpeech() {}
+                    override fun onEvent(t: Int, p: Bundle?) {}
+                    override fun onPartialResults(p: Bundle?) {}
+                    override fun onResults(res: Bundle?) {
+                        val l = res?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
+                        l.map { normS(it) }.filter { it.isNotEmpty() }.forEach { heard.add(it) }
+                        if (l.isNotEmpty()) okRounds++
+                        try { r.destroy() } catch (_: Exception) {}
+                        h.postDelayed({ round() }, 900)
+                    }
+                    override fun onError(e: Int) {
+                        try { r.destroy() } catch (_: Exception) {}
+                        h.postDelayed({ round() }, 600)
+                    }
+                })
+                r.startListening(android.content.Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                })
+            }
+            h.postDelayed({ round() }, 700)
+        }
     }
 
     private fun wl(m: String) { android.util.Log.i("WakeWord", m); NavLogger.d(activity, m) }
@@ -65,6 +160,7 @@ class WakeWordListener(
 
     private fun ensure() {
         val enabled = prefs.getBoolean(PREF_ENABLED, false)
+        if (paused) { if (running) release(); return }
         if (!enabled) { if (running) release(); return }
         if (running) return
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -101,19 +197,46 @@ class WakeWordListener(
         recognizer = null
     }
 
+    /** 이름 앞 인사말("헤이" 등)은 자주 다르게 들려서, 앞 인사말은 빼고 이름 부분만 비교함 */
+    private fun core(): String {
+        val full = norm(name())
+        for (g in listOf("헤이", "헤일", "해이", "에이", "헤어", "hey", "hay")) {
+            if (full.startsWith(g) && full.length - g.length >= 2) return full.substring(g.length)
+        }
+        return full
+    }
+
+    /** 말 속에서 호출어를 찾아 그 뒤에 남은 말을 돌려줌. 못 찾으면 null */
+    private fun find(n: String): String? {
+        // 1) 이름 그대로 / 등록 때 폰이 적어준 글자 그대로
+        val aliases = (if (prefs.getString(PREF_ALIASES_FOR, "") == name()) prefs.getString(PREF_ALIASES, "").orEmpty() else "").split("\n").filter { it.length >= 2 }
+        val exact = (listOf(core()) + aliases).filter { it.isNotEmpty() }.sortedByDescending { it.length }
+        for (w in exact) { val i = n.indexOf(w); if (i >= 0) return n.substring(i + w.length) }
+        // 2) 소리가 거의 같은 글자(자모 비교, 한 글자 차이까지)
+        val targets = (listOf(core()) + aliases).map { sound(it) }.filter { it.length >= 5 }.distinct()
+        for (t in targets) {
+            for (len in (t.length - 1)..(t.length + 1)) {
+                if (len <= 0) continue
+                val nn = n
+                for (start in 0..(nn.length - 1)) {
+                    // n의 start부터 글자 몇 개가 소리로 len 자모쯤 되는지 찾음
+                    var j = start; var snd = ""
+                    while (j < nn.length && snd.length < len) { snd += sound(nn[j].toString()); j++ }
+                    if (snd.length == len && editDistance(snd, t) <= 1 && j - start >= 2) return nn.substring(j)
+                }
+            }
+        }
+        return null
+    }
+
     /** 들린 말(여러 후보)에서 호출어를 찾아 반응. 반응했으면 true */
     fun feed(candidates: List<String>, source: String): Boolean {
-        val wake = norm(name())
         for (c in candidates) {
-            val n = norm(c)
-            val i = n.indexOf(wake)
-            if (i >= 0) {
-                val rest = n.substring(i + wake.length)
-                wl("[호출어] 반응($source): '$c' → 명령='$rest'")
-                release()
-                onWake(rest)
-                return true
-            }
+            val rest = find(norm(c)) ?: continue
+            wl("[호출어] 반응($source): '$c' → 명령='$rest'")
+            release()
+            onWake(rest)
+            return true
         }
         return false
     }

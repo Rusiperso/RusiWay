@@ -705,6 +705,18 @@ object PanelDragHelper {
             setSingleLine()
             setPadding(40, 8, 40, 32)
         }
+        val wakeWordRegisterButton = android.widget.Button(context).apply {
+            text = "이름 등록 (이름을 3번 말해서 폰이 알아듣는 소리 저장)"
+            setOnClickListener {
+                val act = context as? android.app.Activity ?: return@setOnClickListener
+                val nm = wakeWordNameEdit.text.toString().trim().ifEmpty { WakeWordListener.DEFAULT_NAME }
+                isEnabled = false
+                WakeWordListener.register(act, nm,
+                    say = { m -> android.widget.Toast.makeText(act, m, android.widget.Toast.LENGTH_SHORT).show() },
+                    done = { _ -> isEnabled = true })
+                if (act.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) isEnabled = true
+            }
+        }
         // v: 재억 요청(2026-09-15) - 차량 USB(AA 액세서리 모드) 연결시 폰 화면을 검게
         // 덮는 기능. 엔미러 안 쓰는 사람에게도 적용될 수 있어서 기본값 꺼짐(false),
         // 필요한 사람만 켜서 쓰게 함. #문제시 원복
@@ -1148,7 +1160,7 @@ object PanelDragHelper {
             distanceFormatKmCheckBox,       // 1000m 이상일 때 km 단위로 거리 표시
             showMiniPlayerCheckBox,          // 미니 플레이어 표시
             showToggleTopPanelButtonCheckBox, // 상단바 표시/숨김 플로팅 버튼 보이기
-            wakeWordSwitch, wakeWordNameEdit,
+            wakeWordSwitch, wakeWordNameEdit, wakeWordRegisterButton,
             mapCenterModeCheckBox,            // 내 차 위치 정중앙(끄면 운전자 쪽)
             blackScreenOnUsbConnectCheckBox,  // 차량 연결시 폰 화면 블랙 처리
             touchLockSwitch                   // 블랙 중 폰 터치 잠금(차량 터치는 그대로)
