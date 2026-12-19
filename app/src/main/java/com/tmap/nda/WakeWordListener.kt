@@ -124,6 +124,25 @@ class WakeWordListener(
     }
 
     private fun wl(m: String) { android.util.Log.i("WakeWord", m); NavLogger.d(activity, m) }
+    // 듣기를 시작할 때마다 나는 "띠링" 소리(알림 소리 쪽)를 듣는 동안만 막음. 호출이 되거나 화면을 떠나면 원래대로 돌려놓음.
+    private var weMuted = false
+    private val am get() = activity.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+    private fun muteBeep() {
+        if (weMuted) return
+        try {
+            if (am.isStreamMute(android.media.AudioManager.STREAM_NOTIFICATION)) return // 이미 꺼져 있으면 건드리지 않음
+            am.adjustStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.ADJUST_MUTE, 0)
+            weMuted = true
+            prefs.edit().putBoolean("wake_beep_muted", true).apply()
+        } catch (e: Exception) { wl("[호출어] 띠링 소리 막기 실패: ${e.message}") }
+    }
+    private fun unmuteBeep() {
+        if (!weMuted) return
+        weMuted = false
+        try { am.adjustStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
+        prefs.edit().putBoolean("wake_beep_muted", false).apply()
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
     private var running = false
@@ -145,6 +164,11 @@ class WakeWordListener(
 
     /** 화면이 앞에 올 때 호출 */
     fun start() {
+        // 앱이 꺼지는 바람에 소리 막은 채로 남았으면 복구
+        if (prefs.getBoolean("wake_beep_muted", false) && !weMuted) {
+            try { am.adjustStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
+            prefs.edit().putBoolean("wake_beep_muted", false).apply()
+        }
         wl("[호출어] start 호출 enabled=${prefs.getBoolean(PREF_ENABLED, false)}")
         wanted = true
         handler.removeCallbacks(tick)
@@ -156,12 +180,14 @@ class WakeWordListener(
         wanted = false
         handler.removeCallbacks(tick)
         release()
+        // 듣기를 끊을 때도 "띠링"이 한 번 나서, 바로 풀지 않고 잠시 뒤에 풀어줌(그 사이 다시 듣기 시작했으면 풀지 않음)
+        handler.postDelayed({ if (!wanted || !running) unmuteBeep() }, 2000)
     }
 
     private fun ensure() {
         val enabled = prefs.getBoolean(PREF_ENABLED, false)
-        if (paused) { if (running) release(); return }
-        if (!enabled) { if (running) release(); return }
+        if (paused) { if (running) release(); unmuteBeep(); return }
+        if (!enabled) { if (running) release(); unmuteBeep(); return }
         if (running) return
         if (activity.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             if (!asked) {
@@ -172,6 +198,7 @@ class WakeWordListener(
         }
         if (!SpeechRecognizer.isRecognitionAvailable(activity)) { if (!asked2) { asked2 = true; wl("[호출어] 이 기기는 음성인식 서비스를 못 씀") }; return }
         try {
+            muteBeep()
             val r = SpeechRecognizer.createSpeechRecognizer(activity)
             r.setRecognitionListener(listener)
             recognizer = r
@@ -235,6 +262,7 @@ class WakeWordListener(
             val rest = find(norm(c)) ?: continue
             wl("[호출어] 반응($source): '$c' → 명령='$rest'")
             release()
+            unmuteBeep()
             onWake(rest)
             return true
         }

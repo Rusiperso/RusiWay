@@ -733,6 +733,20 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
         return slots.mapNotNull { s -> QuickSlotStore.get(activity, s)?.let { s to it } }
     }
 
+    /** "집으로"·"회사로"처럼 즐겨찾기 이름에 조사만 붙은 말이면 그 이름을 돌려줌(정확히 같을 때만). 아니면 null */
+    private fun bareFavoriteName(t: String): String? {
+        for (suf in listOf("으로", "로")) {
+            if (t.endsWith(suf) && t.length > suf.length) {
+                val b = t.removeSuffix(suf)
+                val hit = favoriteEntries().any { (slot, e) ->
+                    e.name.replace(" ", "") == b || (slot == QuickSlotStore.SLOT_HOME && b == "집") || (slot == QuickSlotStore.SLOT_WORK && b == "회사")
+                }
+                if (hit) return b
+            }
+        }
+        return null
+    }
+
     /** 말한 이름과 맞는 즐겨찾기를 찾음: 정확히 같음 > 포함 > 소리 비슷함(0.75 이상) 순. */
     private fun matchFavorite(target: String): HistoryEntry? {
         val list = favoriteEntries()
@@ -818,7 +832,10 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
             if (t.contains(word)) { if (priorityIndex == null) priorityIndex = idx; t = t.replace(word, "") }
         }
         val goVerbs = listOf("가자", "가줘", "가고싶어", "안내해줘", "안내시작", "안내", "출발", "갈래", "가요", "바꿔줘", "바꿔서", "바꿔", "변경해줘", "변경")
-        if (goVerbs.none { t.contains(it) }) return null
+        if (goVerbs.none { t.contains(it) }) {
+            val bare = bareFavoriteName(t) ?: return null
+            return GoParse(bare, priorityIndex, false, true)
+        }
         val replace = t.contains("바꿔") || t.contains("변경")
         var target = t
         goVerbs.sortedByDescending { it.length }.forEach { target = target.replace(it, "") }
@@ -868,6 +885,8 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
         }
 
         val goVerbs = listOf("가자", "가줘", "가고싶어", "안내해줘", "안내시작", "안내", "출발", "갈래", "가요", "바꿔줘", "바꿔서", "바꿔", "변경해줘", "변경")
+        val bareFav = if (goVerbs.none { t.contains(it) }) bareFavoriteName(t) else null
+        if (bareFav != null) t = bareFav + "가자"
         val isGo = goVerbs.any { t.contains(it) }
         val isReplace = t.contains("바꿔") || t.contains("변경")
         val nearbyWords = listOf("근처", "주변", "가까운", "근방")
@@ -892,6 +911,7 @@ class VoiceAssistant(private val activity: Activity, private val host: Host) {
             goVerbs.sortedByDescending { it.length }.forEach { target = target.replace(it, "") }
             listOf("목적지를", "목적지로", "목적지") .forEach { target = target.replace(it, "") }
             target = target.trim()
+            bareFavoriteName(target)?.let { target = it }
             listOf("으로", "한테", "로", "에게", "에", "를", "을")
                 .firstOrNull { target.endsWith(it) && target.length > it.length + 1 }
                 ?.let { target = target.removeSuffix(it) }
