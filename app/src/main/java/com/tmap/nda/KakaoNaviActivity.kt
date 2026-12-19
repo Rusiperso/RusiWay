@@ -470,6 +470,11 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
     private fun setupContentAndStart(destName: String, destLat: Double, destLon: Double, routePriorityName: String?) {
         binding = ActivityKakaoNaviBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // 12/19 이력 로그: 안전정보(카메라·제한속도 등) 표시가 뜨고 사라지는 것을 기록
+        listOf("tvTopBarEvent" to "안전정보(상단바)", "llSdiInfo" to "안전정보(카드)", "tvSdiDescr" to "안전정보(설명)").forEach { (idn, nm) ->
+            val rid = resources.getIdentifier(idn, "id", packageName)
+            if (rid != 0) ActionLog.watch(nm, findViewById<View>(rid))
+        }
         TopBarEventFit.install(this) // 2026-12-15 이벤트 칩이 뜰 때 집/회사/메뉴 잠시 숨김. #문제시 원복: 이 줄 제거
         inflatedOrientation = resources.configuration.orientation
         naviView = binding.naviView
@@ -590,7 +595,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     WindowInsetsCompat.Type.displayCutout() or
                     WindowInsetsCompat.Type.mandatorySystemGestures()
             )
-            view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom)
+            view.setPadding(UiMargin.effectiveLeft(this, safeArea.left), safeArea.top, safeArea.right, safeArea.bottom)
             com.tmap.nda.miniplayer.MiniPlayerManager.topSafeInsetPx = safeArea.top
             // v3.0: Tmap 화면과 동일하게 보조패널 스크롤 하단에도 안전여백 추가 (사용자 지적 5번)
             binding.svSecondaryPanel?.let { panel ->
@@ -1071,9 +1076,12 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         val goalPoi = KNPOI(destName, katec.x.toInt(), katec.y.toInt(), "")
 
         KakaoUsage.countCall(this)
+        val histW = ActionLog.attemptWatched("길안내 경로요청(카카오)", "목적지=$destName", 15000L)
         KNSDK.makeTripWithStart(startPoi, goalPoi, null) { error, trip ->
             runOnUiThread {
+                histW.done()
                 if (error != null || trip == null) {
+                    ActionLog.fail("길안내 경로요청(카카오)", error?.msg ?: "알 수 없는 오류")
                     NavLogger.e(this, "카카오 경로요청 실패: ${error?.msg ?: "알 수 없는 오류"}")
                     com.tmap.nda.GlassToast.makeText(this, "경로 탐색 실패: ${error?.msg ?: "알 수 없는 오류"}", Toast.LENGTH_SHORT).show()
                     if (finishOnFailure) finish()
@@ -1083,6 +1091,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 // SDK 기본값(승용차+휘발유)으로만 계산됨. #문제시 원복
                 trip.setRouteConfig(CarFuelSettings.buildRouteConfiguration(this))
                 NavLogger.d(this, "카카오 경로요청 성공, 안내 시작: $destName")
+                ActionLog.ok("길안내 경로요청(카카오)", "목적지=$destName")
                 DiscordReporter.reportFirstUse(this, "카카오 길안내") // 신규 설치 첫 사용 1회 기록. #문제시 원복
                 GuideExclusive.stopNaver(this)
                 showKakaoStatusBox(KakaoUsage.label(this))
@@ -4894,6 +4903,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
     }
 
     private fun finishGuidance() {
+        ActionLog.info("종료", "길안내(카카오)", "안내 종료 처리")
         ResumeGuidanceStore.clear(this)
         KakaoRouteDataRepository.reset()
         cancelNavNotification()

@@ -49,6 +49,20 @@ object TopBarEventFit {
         } catch (_: Throwable) {}
     }
 
+    private fun label(v: View): String =
+        (v as? android.widget.TextView)?.text?.toString()
+            ?: ((v as? ViewGroup)?.let { g -> (0 until g.childCount).map { g.getChildAt(it) }.filterIsInstance<android.widget.TextView>().firstOrNull()?.text?.toString() })
+            ?: v.contentDescription?.toString() ?: "?"
+
+    /** 12/19 보이는 칸은 실제 그려진 폭(+여백)을 우선 사용. 측정값이 실제보다 작게 나와(66px 칸이 30으로) 숨겨야 할 때 안 숨겼음. */
+    private fun realWidth(v: View): Int {
+        if (v.visibility == View.VISIBLE && v.width > 0) {
+            val lp = v.layoutParams as? ViewGroup.MarginLayoutParams
+            return maxOf(v.width + (lp?.marginStart ?: 0) + (lp?.marginEnd ?: 0), widthOf(v))
+        }
+        return widthOf(v)
+    }
+
     private fun widthOf(v: View): Int {
         v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
         val lp = v.layoutParams as? ViewGroup.MarginLayoutParams
@@ -66,22 +80,26 @@ object TopBarEventFit {
             for (i in 0 until row.childCount) {
                 val c = row.getChildAt(i)
                 val counts = c.visibility != View.GONE || c.getTag(OURS) == true
-                if (counts) need += widthOf(c)
+                if (counts) need += realWidth(c)
             }
             for (c in candidates) {
                 if (need <= avail) break
                 val counts = c.visibility != View.GONE || c.getTag(OURS) == true
                 if (!counts) continue
                 hideSet.add(c)
-                need -= widthOf(c)
+                need -= realWidth(c)
             }
         }
         for (c in candidates) {
             val ours = c.getTag(OURS) == true
             if (c in hideSet) {
-                if (c.visibility == View.VISIBLE) { c.visibility = View.GONE; c.setTag(OURS, true) }
+                if (c.visibility == View.VISIBLE) {
+                    c.visibility = View.GONE; c.setTag(OURS, true)
+                    ActionLog.info("숨김", "상단바 칸", "안전정보 칩이 떠서 '${label(c)}' 숨김 (줄폭 부족, 가용=${avail}px)")
+                }
             } else if (ours) {
                 c.setTag(OURS, null)
+                ActionLog.info("복귀", "상단바 칸", "안전정보 칩이 사라져 '${label(c)}' 되돌림")
                 c.alpha = 0f
                 c.visibility = View.VISIBLE
                 c.animate().alpha(1f).setDuration(180).start()

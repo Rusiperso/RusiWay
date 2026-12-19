@@ -480,6 +480,11 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
     private fun setupContentAndStart(destName: String, destLat: Double, destLon: Double, routePriorityName: String?) {
         binding = ActivityNaverNaviBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // 12/19 이력 로그: 안전정보(카메라·제한속도 등) 표시가 뜨고 사라지는 것을 기록
+        listOf("tvTopBarEvent" to "안전정보(상단바)", "llSdiInfo" to "안전정보(카드)", "tvSdiDescr" to "안전정보(설명)").forEach { (idn, nm) ->
+            val rid = resources.getIdentifier(idn, "id", packageName)
+            if (rid != 0) ActionLog.watch(nm, findViewById<View>(rid))
+        }
         TopBarEventFit.install(this) // 2026-12-15 이벤트 칩이 뜰 때 집/회사/메뉴 잠시 숨김. #문제시 원복: 이 줄 제거
         inflatedOrientation = resources.configuration.orientation
         naviView = binding.naviView
@@ -650,7 +655,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
                     WindowInsetsCompat.Type.displayCutout() or
                     WindowInsetsCompat.Type.mandatorySystemGestures()
             )
-            view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom)
+            view.setPadding(UiMargin.effectiveLeft(this, safeArea.left), safeArea.top, safeArea.right, safeArea.bottom)
             com.tmap.nda.miniplayer.MiniPlayerManager.topSafeInsetPx = safeArea.top
             // v3.0: Tmap 화면과 동일하게 보조패널 스크롤 하단에도 안전여백 추가 (사용자 지적 5번)
             binding.svSecondaryPanel?.let { panel ->
@@ -864,18 +869,22 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
         val option = naverOptionFor(activeRoutePriority, activeRouteAvoidOption)
         val vias = activeWaypoints.map { LonLat(it.lon, it.lat) }
         val to = LonLat(destLon, destLat)
+        val histW = ActionLog.attemptWatched("길안내 경로요청(네이버)", "목적지=$destName", 15000L)
         Thread {
             val res = NaverDirectionsClient.requestRoute(this, from, to, vias, option)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
+                histW.done()
                 val route = res.routes.firstOrNull()
                 if (!res.ok || route == null) {
+                    ActionLog.fail("길안내 경로요청(네이버)", "code=${res.code} ${res.message}")
                     NavLogger.e(this, "네이버 경로요청 실패: code=${res.code} ${res.message}")
                     com.tmap.nda.GlassToast.makeText(this, "경로 탐색 실패(${res.code}): ${res.message}", Toast.LENGTH_SHORT).show()
                     if (finishOnFailure) finish()
                     return@runOnUiThread
                 }
                 NavLogger.d(this, "네이버 경로요청 성공, 안내 시작: $destName (${route.distanceMeters}m)")
+                ActionLog.ok("길안내 경로요청(네이버)", "목적지=$destName ${route.distanceMeters}m")
                 DiscordReporter.reportFirstUse(this, "네이버 길안내") // 신규 설치 첫 사용 1회 기록. #문제시 원복
                 startNaverGuidance(route, destName, destLat, destLon)
             }
@@ -4088,6 +4097,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
 
     private var finishGuidanceRunning = false
     private fun finishGuidance() {
+        ActionLog.info("종료", "길안내(네이버)", "안내 종료 처리")
         if (finishGuidanceRunning) return
         finishGuidanceRunning = true
         ResumeGuidanceStore.clear(this)

@@ -396,6 +396,11 @@ class MapActivity : AppCompatActivity() {
 
         binding = ActivityMapBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // 12/19 이력 로그: 안전정보(카메라·제한속도 등) 표시가 뜨고 사라지는 것을 기록
+        listOf("tvTopBarEvent" to "안전정보(상단바)", "llSdiInfo" to "안전정보(카드)", "tvSdiDescr" to "안전정보(설명)").forEach { (idn, nm) ->
+            val rid = resources.getIdentifier(idn, "id", packageName)
+            if (rid != 0) ActionLog.watch(nm, findViewById<View>(rid))
+        }
         StartupLogo.show(this)
         TopBarEventFit.install(this) // 2026-12-15 이벤트 칩이 뜰 때 집/회사/메뉴 잠시 숨김. #문제시 원복: 이 줄 제거
         inflatedOrientation = resources.configuration.orientation
@@ -435,7 +440,7 @@ class MapActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.mandatorySystemGestures()
             )
             // 지도(root)는 좌/상/우만 인셋 적용, 하단은 지도가 풀스크린으로 남도록 0 유지
-            v.setPadding(safeArea.left, safeArea.top, safeArea.right, 0)
+            v.setPadding(UiMargin.effectiveLeft(this, safeArea.left), safeArea.top, safeArea.right, 0)
             com.tmap.nda.miniplayer.MiniPlayerManager.topSafeInsetPx = safeArea.top
 
             // v3.8: 티맵 SDK 내부 하단 메뉴(주행종료/현재위치/메뉴)는 tmapUILayout의

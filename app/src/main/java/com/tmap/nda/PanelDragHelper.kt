@@ -90,7 +90,7 @@ object PanelDragHelper {
         if (parent != null) {
             val insets = ViewCompat.getRootWindowInsets(v)
                 ?.getInsets(WindowInsetsCompat.Type.systemBars())
-            val minX = (insets?.left ?: 0).toFloat()
+            val minX = maxOf(insets?.left ?: 0, UiMargin.minX(v.context, parent).toInt()).toFloat()
             val minY = (insets?.top ?: 0).toFloat()
             val maxX = (parent.width - (insets?.right ?: 0) - v.width).toFloat().coerceAtLeast(minX)
             val maxY = (parent.height - (insets?.bottom ?: 0) - v.height).toFloat().coerceAtLeast(minY)
@@ -190,11 +190,24 @@ object PanelDragHelper {
                         .putFloat("${keyPrefix}_y_${suffix}", view.y)
                         .apply()
                     onSettled?.invoke()
+                    logMoveResult(view, keyPrefix, suffix, sharedPref)
                     true
                 }
                 else -> false
             }
         }
+    }
+
+    /** 12/19 이력 로그: 옮긴 뒤 저장값과 실제 위치가 맞는지 확인해서 성공/어긋남을 남긴다. */
+    private fun logMoveResult(view: View, keyPrefix: String, suffix: String, prefs: android.content.SharedPreferences) {
+        val sx = prefs.getFloat("${keyPrefix}_x_$suffix", Float.NaN)
+        val sy = prefs.getFloat("${keyPrefix}_y_$suffix", Float.NaN)
+        ActionLog.ok("이동 놓음", "키=$keyPrefix 위치=${view.x.toInt()},${view.y.toInt()} 저장=${sx.toInt()},${sy.toInt()}")
+        view.postDelayed({
+            val dx = kotlin.math.abs(view.x - sx); val dy = kotlin.math.abs(view.y - sy)
+            if (dx > 2f || dy > 2f) ActionLog.mismatch("이동 결과", "키=$keyPrefix 저장=${sx.toInt()},${sy.toInt()} 실제=${view.x.toInt()},${view.y.toInt()}")
+            else ActionLog.ok("이동 결과", "키=$keyPrefix 저장값대로 표시됨 ${view.x.toInt()},${view.y.toInt()}")
+        }, 400L)
     }
 
     // v19.3.37: 재억 요청 - 상단바 표시/숨김 플로팅 버튼은 "UI 편집" 모드를 따로 켜지 않아도
@@ -276,6 +289,7 @@ object PanelDragHelper {
                             .putFloat("${keyPrefix}_x_${suffix}", view.x)
                             .putFloat("${keyPrefix}_y_${suffix}", view.y)
                             .apply()
+                        logMoveResult(view, keyPrefix, suffix, sharedPref)
                     } else if (event.action == MotionEvent.ACTION_UP) {
                         onTap()
                     }
@@ -318,6 +332,7 @@ object PanelDragHelper {
             }
             panel.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
             panel.animate().alpha(0.8f).setDuration(120).start()
+            ActionLog.ok("상단바 이동 모드", "꾹 눌러서 이동 모드 켜짐")
         }
 
         private fun bounds(): Pair<Float, Float> {
@@ -339,6 +354,7 @@ object PanelDragHelper {
                     armed = inside
                     dragging = false
                     if (inside) {
+                        ActionLog.attempt("상단바 이동", "누르고 0.7초 대기 키=$keyPrefix 현재y=${panel.y.toInt()}")
                         downY = ev.rawY
                         startY = panel.y
                         lastEvent?.recycle()
@@ -356,6 +372,7 @@ object PanelDragHelper {
                     if (armed && kotlin.math.abs(ev.rawY - downY) > slop) {
                         handler.removeCallbacks(fire)
                         armed = false
+                        ActionLog.fail("상단바 이동", "0.7초 채우기 전에 손가락이 움직여서 취소")
                     }
                     lastEvent?.recycle()
                     lastEvent = MotionEvent.obtain(ev)
@@ -371,13 +388,14 @@ object PanelDragHelper {
                     val toTop = panel.y + panel.height / 2f < (minY + maxY + panel.height) / 2f
                     val targetY = if (toTop) minY else maxY
                     panel.y = targetY
-                    panel.x = 0f
+                    panel.x = panel.left.toFloat()
                     val suffix = if (isLandscape) "land" else "port"
                     context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).edit()
                         .putFloat("${keyPrefix}_x_${suffix}", 0f)
                         .putFloat("${keyPrefix}_y_${suffix}", targetY)
                         .apply()
                     onSettled()
+                    logMoveResult(panel, keyPrefix, suffix, context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE))
                     return true
                 }
             }
@@ -397,7 +415,7 @@ object PanelDragHelper {
         // 지금 아래쪽에 있으면 위로, 그 외(위쪽/애매한 위치)는 아래로 - 기본값은 아래쪽
         val movingToTop = currentSnapEdge(view) == SnapEdge.BOTTOM
         val targetY = if (movingToTop) minY else maxY
-        view.x = 0f
+        view.x = view.left.toFloat()
         view.y = targetY
         val sharedPref = context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
         val suffix = if (isLandscape) "land" else "port"
@@ -1086,8 +1104,32 @@ object PanelDragHelper {
                 }
             })
         }
+        val leftMarginText = android.widget.TextView(context).apply {
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = 13f
+            setPadding(40, 0, 40, 0)
+            text = "왼쪽 여백 ${UiMargin.left(context)}px (차량 사이드바 등에 가려지는 폭, 이 안쪽으로는 버튼·상단바가 못 들어감)"
+        }
+        val leftMarginBar = android.widget.SeekBar(context).apply {
+            max = 40
+            progress = (UiMargin.left(context) / 10).coerceIn(0, 40)
+            setPadding(60, 0, 60, 32)
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
+                    leftMarginText.text = "왼쪽 여백 ${p * 10}px (차량 사이드바 등에 가려지는 폭, 이 안쪽으로는 버튼·상단바가 못 들어감)"
+                }
+                override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
+                override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {
+                    val px = (sb?.progress ?: 0) * 10
+                    pref.edit().putInt(UiMargin.PREF_KEY, px).apply()
+                    ActionLog.ok("왼쪽 여백 설정", "${px}px")
+                    sb?.rootView?.requestApplyInsets()
+                    onSaved?.invoke()
+                }
+            })
+        }
         val displayCommonItems = listOf<View>(
-            visionSplitSwitch, visionVerticalSwitch, visionFirstSwitch, visionAutoSwitch, visionRatioText, visionRatioBar,
+            visionSplitSwitch, visionVerticalSwitch, visionFirstSwitch, visionAutoSwitch, visionRatioText, visionRatioBar, leftMarginText, leftMarginBar,
             dayNightRow,                    // 지도 밝기 (자동/항상 낮/항상 밤)
             distanceFormatKmCheckBox,       // 1000m 이상일 때 km 단위로 거리 표시
             showMiniPlayerCheckBox,          // 미니 플레이어 표시

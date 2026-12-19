@@ -241,7 +241,9 @@ object QuickIconGrid {
             var x = p.getFloat(keyX(context, item), 0f)
             var y = p.getFloat(keyY(context, item), 0f)
             if (parent != null && parent.width > 0 && parent.height > 0) {
-                x = x.coerceIn(0f, (parent.width - wPx).toFloat().coerceAtLeast(0f))
+                val mn = UiMargin.minX(context, parent)
+                if (x < mn) x += mn // 여백 설정 전에 저장된 위치는 간격을 유지한 채 여백만큼 밀어줌(겹침 방지)
+                x = x.coerceIn(mn, (parent.width - wPx).toFloat().coerceAtLeast(mn))
                 y = y.coerceIn(0f, (parent.height - hPx).toFloat().coerceAtLeast(0f))
             }
             v.x = x
@@ -251,7 +253,8 @@ object QuickIconGrid {
             var dx = originX(context, parent) + (item.slot % 2) * (wPx + gap)
             var dy = dpPx(context, ORIGIN_Y_DP) + (item.slot / 2) * (hPx + gap)
             if (parent != null && parent.width > 0 && parent.height > 0) {
-                dx = dx.coerceIn(0f, (parent.width - wPx).toFloat().coerceAtLeast(0f))
+                val mn2 = UiMargin.minX(context, parent)
+                dx = dx.coerceIn(mn2, (parent.width - wPx).toFloat().coerceAtLeast(mn2))
                 dy = dy.coerceIn(0f, (parent.height - hPx).toFloat().coerceAtLeast(0f))
             }
             v.x = dx
@@ -291,10 +294,11 @@ object QuickIconGrid {
                     ) return@setOnTouchListener true
                     item.dragging = true
                     val parent = v.parent as? View
-                    val maxX = ((parent?.width ?: 0) - v.width).coerceAtLeast(0).toFloat()
+                    val minXg = UiMargin.minX(context, parent)
+                    val maxX = (((parent?.width ?: 0) - v.width).toFloat()).coerceAtLeast(minXg)
                     val maxY = ((parent?.height ?: 0) - v.height).coerceAtLeast(0).toFloat()
-                    val (snapX, snapY) = snapPosition(context, item, (e.rawX + dX).coerceIn(0f, maxX), (e.rawY + dY).coerceIn(0f, maxY))
-                    v.x = snapX.coerceIn(0f, maxX)
+                    val (snapX, snapY) = snapPosition(context, item, (e.rawX + dX).coerceIn(minXg, maxX), (e.rawY + dY).coerceIn(0f, maxY))
+                    v.x = snapX.coerceIn(minXg, maxX)
                     v.y = snapY.coerceIn(0f, maxY)
                     true
                 }

@@ -20,6 +20,8 @@ class TmapNdaApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        NavLogger.appContext = applicationContext
+        ActionLog.install(this)
         try {
             val now = SystemClock.elapsedRealtime() - Process.getStartElapsedRealtime()
             NavLogger.d(this, "[시작시간] Application 첫 실행 = 프로세스 시작 후 ${attachMs}ms, Application.onCreate 도달 = ${now}ms")

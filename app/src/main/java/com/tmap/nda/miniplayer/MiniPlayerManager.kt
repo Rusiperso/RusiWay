@@ -19,6 +19,8 @@ import android.widget.ImageView
 import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.core.app.NotificationManagerCompat
+import com.tmap.nda.ActionLog
+import com.tmap.nda.UiMargin
 import com.tmap.nda.NavLogger
 
 /**
@@ -202,7 +204,8 @@ object MiniPlayerManager {
                 if (x != -1f && y != -1f) {
                     val maxX = (parent.width - outerContainer.width).toFloat().coerceAtLeast(0f)
                     val maxY = (parent.height - outerContainer.height).toFloat().coerceAtLeast(0f)
-                    outerContainer.x = x.coerceIn(0f, maxX)
+                    val mnX = UiMargin.minX(activity, parent)
+                    outerContainer.x = x.coerceIn(mnX, maxX.coerceAtLeast(mnX))
                     outerContainer.y = y.coerceIn(0f, maxY)
                     repositionOverlayButtons(activity, outerContainer, confirmBtn, resizeHandle)
                     NavLogger.d(activity, "[미니플레이어위치] 복원 화면=${activity.javaClass.simpleName} 부모=${parent.width}x${parent.height} 카드=${outerContainer.width}x${outerContainer.height} 저장비율=${fx},${fy} 저장좌표=${prefs.getFloatSafe("${keyPrefix}_x_$suffix", -1f)},${prefs.getFloatSafe("${keyPrefix}_y_$suffix", -1f)} 적용=${outerContainer.x},${outerContainer.y}")
@@ -364,7 +367,7 @@ object MiniPlayerManager {
                         // 이동 중엔 확정(✓) 버튼이 카드 왼쪽 위로 튀어나와 있으니, 그만큼은
                         // 화면 가장자리에 남겨둬서 버튼이 화면 밖으로 밀려나지 않게 함.
                         val overhangPx = dpToPx(activity, CONFIRM_OVERHANG_DP)
-                        val minX = overhangPx
+                        val minX = maxOf(overhangPx, UiMargin.minX(activity, parent))
                         val minY = overhangPx
                         val maxX = (parent.width - outerContainer.width).toFloat().coerceAtLeast(minX)
                         val maxY = (parent.height - outerContainer.height).toFloat().coerceAtLeast(minY)
@@ -383,6 +386,7 @@ object MiniPlayerManager {
                         .putFloat("${keyPrefix}_fx_$suffix", outerContainer.x / ((outerContainer.parent as? View)?.width ?: 1).coerceAtLeast(1))
                         .putFloat("${keyPrefix}_fy_$suffix", outerContainer.y / ((outerContainer.parent as? View)?.height ?: 1).coerceAtLeast(1))
                         .apply()
+                    ActionLog.ok("미니플레이어 이동 놓음", "위치=${outerContainer.x.toInt()},${outerContainer.y.toInt()}")
                     NavLogger.d(activity, "[미니플레이어위치] 저장 화면=${activity.javaClass.simpleName} 부모=${(outerContainer.parent as? View)?.width}x${(outerContainer.parent as? View)?.height} 좌표=${outerContainer.x},${outerContainer.y}")
                     true
                 }
@@ -451,7 +455,7 @@ object MiniPlayerManager {
                         var newX = anchorRight - outerContainer.width
                         var newY = anchorTop
                         if (parent != null) {
-                            newX = newX.coerceAtLeast(leftOverhangPx)
+                            newX = newX.coerceAtLeast(maxOf(leftOverhangPx, UiMargin.minX(activity, parent)))
                             val maxY = (parent.height - outerContainer.height - bottomOverhangPx).coerceAtLeast(topOverhangPx)
                             newY = newY.coerceIn(topOverhangPx, maxY)
                         }
@@ -472,6 +476,7 @@ object MiniPlayerManager {
                         .putFloat("${keyPrefix}_fx_$suffix", outerContainer.x / ((outerContainer.parent as? View)?.width ?: 1).coerceAtLeast(1))
                         .putFloat("${keyPrefix}_fy_$suffix", outerContainer.y / ((outerContainer.parent as? View)?.height ?: 1).coerceAtLeast(1))
                         .apply()
+                    ActionLog.ok("미니플레이어 이동 놓음", "위치=${outerContainer.x.toInt()},${outerContainer.y.toInt()}")
                     NavLogger.d(activity, "[미니플레이어위치] 저장 화면=${activity.javaClass.simpleName} 부모=${(outerContainer.parent as? View)?.width}x${(outerContainer.parent as? View)?.height} 좌표=${outerContainer.x},${outerContainer.y}")
                     true
                 }
