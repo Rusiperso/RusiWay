@@ -313,6 +313,7 @@ class MapActivity : AppCompatActivity() {
                 binding.btnFavorites?.visibility =
                     if (prefs.getBoolean("show_favorites_button", true)) View.VISIBLE else View.GONE
                 CarrotSettingsLink.sync(this@MapActivity, binding.btnCarrotSettings)
+                CarrotVisionSplit.sync(this@MapActivity)
                 syncMenuButtonDetach()
                 binding.btnToggleTopPanel?.visibility =
                     if (prefs.getBoolean("show_toggle_top_panel_button", false)) View.VISIBLE else View.GONE
@@ -379,6 +380,10 @@ class MapActivity : AppCompatActivity() {
         try { // 12/17: 시작 지연 확인용 시간 기록. #문제시 원복
             NavLogger.d(applicationContext, "[시작시간] MapActivity.onCreate 도달 = 프로세스 시작 후 ${android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()}ms")
         } catch (_: Exception) { }
+        try { // 12/17: 화면이 초당 몇 장까지 가능한지(30장 고정이 기기 한계인지) 확인용. #문제시 원복
+            val d = display
+            NavLogger.d(applicationContext, "[화면주사율] 현재=${d?.refreshRate}Hz 지원=${d?.supportedModes?.joinToString { "${it.physicalWidth}x${it.physicalHeight}@${it.refreshRate}" }}")
+        } catch (_: Throwable) { }
         TmapSearchKey.ensure(applicationContext)
         // v: 재억 재제보(2026-08-30) - 15초짜리 시작 워치독으로는 "카카오 종료할 때 등"의
         // 멈춤을 못 잡아서, 앱 전체 수명 동안 계속 도는 전역 워치독(MainThreadWatchdog)으로
@@ -719,6 +724,7 @@ class MapActivity : AppCompatActivity() {
 
         OpenpilotStateRepository.state.observe(this) { state ->
             binding.tvCarrotVersion.text = state.carrot2
+            CarrotVisionSplit.sync(this@MapActivity)
             binding.tvCarrotIp.text = if (state.ip.isNotEmpty() && state.ip != "-") "IP: ${state.ip}" else "IP: -"
 
             updateConnectionUi()
@@ -2069,6 +2075,7 @@ class MapActivity : AppCompatActivity() {
             binding.btnFavorites?.visibility = if (getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
                     .getBoolean("show_favorites_button", true)) View.VISIBLE else View.GONE
             CarrotSettingsLink.sync(this@MapActivity, binding.btnCarrotSettings)
+                CarrotVisionSplit.sync(this@MapActivity)
             syncMenuButtonDetach()
             // v19.3.44: 재억 요청 - 상단바 표시/숨김 플로팅 버튼은 기본 안 보이고, 설정에서
             // 켰을 때만 보이게. 다른 설정들처럼 저장 즉시 반영. #문제시 원복
@@ -4861,6 +4868,7 @@ class MapActivity : AppCompatActivity() {
             binding.btnFavorites?.visibility = if (getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
                     .getBoolean("show_favorites_button", true)) View.VISIBLE else View.GONE
             CarrotSettingsLink.sync(this@MapActivity, binding.btnCarrotSettings)
+                CarrotVisionSplit.sync(this@MapActivity)
             syncMenuButtonDetach()
             // v19.3.44: 재억 요청 - 상단바 표시/숨김 플로팅 버튼은 기본 안 보이고, 설정에서
             // 켰을 때만 보이게. 다른 설정들처럼 저장 즉시 반영. #문제시 원복
@@ -5052,6 +5060,7 @@ class MapActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        CarrotVisionSplit.release(this)
         speedTickHandler.removeCallbacksAndMessages(null)
         try { voiceAssistant.shutdown() } catch (e: Exception) { }
         // v4.24: 이 로그가 그동안 없어서 "MapActivity가 백그라운드에서 OS에 의해

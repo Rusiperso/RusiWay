@@ -167,7 +167,7 @@ object KakaoMapDownload {
         }
         val hint = TextView(context).apply {
             setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
-            text = "지도 데이터를 폰에 받아둬요. 용량이 클 수 있으니 와이파이에서 받아주세요. 길찾기는 인터넷이 필요해요."
+            text = "지도 데이터를 폰에 받아둬요. 용량이 클 수 있어요(약 800MB). 길찾기는 인터넷이 필요해요."
             setTextColor(android.graphics.Color.parseColor("#E0E0E0"))
             textSize = 13f
             setPadding(40, 0, 40, 4)
@@ -243,7 +243,7 @@ object KakaoMapDownload {
     private fun showNewMapDialog(activity: Activity, local: Long, server: Long) {
         val dialog = android.app.AlertDialog.Builder(activity, R.style.RoundedDialogTheme)
             .setTitle("새 카카오 지도가 있어요")
-            .setMessage("${versionText(local)} → ${versionText(server)}\n용량이 크니(약 800MB) 와이파이에서 받는 걸 권해요.")
+            .setMessage("${versionText(local)} → ${versionText(server)}\n용량이 커요(약 800MB). 모바일 데이터로 받으면 데이터가 많이 쓰여요.")
             .setPositiveButton("받기", null)
             .setNegativeButton("나중에", null)
             .create()
@@ -257,10 +257,7 @@ object KakaoMapDownload {
         }
         positive.setOnClickListener {
             if (running) return@setOnClickListener
-            if (!onWifi(activity)) {
-                com.tmap.nda.GlassToast.makeText(activity, "와이파이에 연결한 뒤에 받아주세요", Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
+            // 12/19 모바일 데이터에서도 받을 수 있게 와이파이 제한 제거. #문제시 원복
             positive.isEnabled = false
             negative.text = "중지"
             start(activity, { dialog.setMessage(it) }) { msg ->

@@ -113,6 +113,8 @@ object MiniPlayerManager {
         val artistMaxWidthPx: Int
     )
 
+    @Volatile private var accessPromptShown = false
+
     fun hasNotificationAccess(context: Context): Boolean =
         NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
 
@@ -189,19 +191,29 @@ object MiniPlayerManager {
             val savedScaleY = prefs.getFloatSafe("${keyPrefix}_scaleY_$suffix", 1.0f)
             applyScale(savedScaleX, savedScaleY, base, art, title, artist, playPause, prev, next)
 
-            outerContainer.post {
-                val x = prefs.getFloatSafe("${keyPrefix}_x_$suffix", -1f)
-                val y = prefs.getFloatSafe("${keyPrefix}_y_$suffix", -1f)
+            // 12/19: 위치를 화면 비율로도 저장해두고, 부모(지도) 크기가 바뀔 때(당근비전 분할 켜고 끄기)마다 비율로 다시 맞춤. #문제시 원복
+            fun applySavedPosition() {
+                val parent = outerContainer.parent as? View ?: return
+                if (parent.width <= 0 || parent.height <= 0 || editMode != EditMode.NONE) return
+                val fx = prefs.getFloatSafe("${keyPrefix}_fx_$suffix", -1f)
+                val fy = prefs.getFloatSafe("${keyPrefix}_fy_$suffix", -1f)
+                val x = if (fx >= 0f) fx * parent.width else prefs.getFloatSafe("${keyPrefix}_x_$suffix", -1f)
+                val y = if (fy >= 0f) fy * parent.height else prefs.getFloatSafe("${keyPrefix}_y_$suffix", -1f)
                 if (x != -1f && y != -1f) {
-                    val parent = outerContainer.parent as? View
-                    if (parent != null) {
-                        val maxX = (parent.width - outerContainer.width).toFloat().coerceAtLeast(0f)
-                        val maxY = (parent.height - outerContainer.height).toFloat().coerceAtLeast(0f)
-                        outerContainer.x = x.coerceIn(0f, maxX)
-                        outerContainer.y = y.coerceIn(0f, maxY)
-                    }
+                    val maxX = (parent.width - outerContainer.width).toFloat().coerceAtLeast(0f)
+                    val maxY = (parent.height - outerContainer.height).toFloat().coerceAtLeast(0f)
+                    outerContainer.x = x.coerceIn(0f, maxX)
+                    outerContainer.y = y.coerceIn(0f, maxY)
+                    repositionOverlayButtons(activity, outerContainer, confirmBtn, resizeHandle)
+                    NavLogger.d(activity, "[미니플레이어위치] 복원 화면=${activity.javaClass.simpleName} 부모=${parent.width}x${parent.height} 카드=${outerContainer.width}x${outerContainer.height} 저장비율=${fx},${fy} 저장좌표=${prefs.getFloatSafe("${keyPrefix}_x_$suffix", -1f)},${prefs.getFloatSafe("${keyPrefix}_y_$suffix", -1f)} 적용=${outerContainer.x},${outerContainer.y}")
                 }
+            }
+            outerContainer.post {
+                applySavedPosition()
                 repositionOverlayButtons(activity, outerContainer, confirmBtn, resizeHandle)
+                (outerContainer.parent as? View)?.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or2, ob ->
+                    if (r - l != or2 - ol || b - t != ob - ot) applySavedPosition()
+                }
             }
 
             card.setOnLongClickListener {
@@ -368,7 +380,10 @@ object MiniPlayerManager {
                     activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                         .putFloat("${keyPrefix}_x_$suffix", outerContainer.x)
                         .putFloat("${keyPrefix}_y_$suffix", outerContainer.y)
+                        .putFloat("${keyPrefix}_fx_$suffix", outerContainer.x / ((outerContainer.parent as? View)?.width ?: 1).coerceAtLeast(1))
+                        .putFloat("${keyPrefix}_fy_$suffix", outerContainer.y / ((outerContainer.parent as? View)?.height ?: 1).coerceAtLeast(1))
                         .apply()
+                    NavLogger.d(activity, "[미니플레이어위치] 저장 화면=${activity.javaClass.simpleName} 부모=${(outerContainer.parent as? View)?.width}x${(outerContainer.parent as? View)?.height} 좌표=${outerContainer.x},${outerContainer.y}")
                     true
                 }
                 else -> false
@@ -454,7 +469,10 @@ object MiniPlayerManager {
                         .putFloat("${keyPrefix}_scaleY_$suffix", scaleY)
                         .putFloat("${keyPrefix}_x_$suffix", outerContainer.x)
                         .putFloat("${keyPrefix}_y_$suffix", outerContainer.y)
+                        .putFloat("${keyPrefix}_fx_$suffix", outerContainer.x / ((outerContainer.parent as? View)?.width ?: 1).coerceAtLeast(1))
+                        .putFloat("${keyPrefix}_fy_$suffix", outerContainer.y / ((outerContainer.parent as? View)?.height ?: 1).coerceAtLeast(1))
                         .apply()
+                    NavLogger.d(activity, "[미니플레이어위치] 저장 화면=${activity.javaClass.simpleName} 부모=${(outerContainer.parent as? View)?.width}x${(outerContainer.parent as? View)?.height} 좌표=${outerContainer.x},${outerContainer.y}")
                     true
                 }
                 else -> false
@@ -518,6 +536,18 @@ object MiniPlayerManager {
         if (!hasNotificationAccess(activity)) {
             outerContainer.visibility = View.GONE
             NavLogger.d(activity, "[미니플레이어] 알림 접근 권한 없음 - 표시 건너뜀")
+            // 12/19: 권한이 없으면 한 번 안내창을 띄워 바로 허용 화면으로 보냄(앱 켤 때마다 1회, 티맵 화면에서만). #문제시 원복
+            if (!accessPromptShown && activity is com.tmap.nda.MapActivity && !activity.isFinishing) {
+                accessPromptShown = true
+                try {
+                    android.app.AlertDialog.Builder(activity, com.tmap.nda.R.style.RoundedDialogTheme)
+                        .setTitle("알림 접근 권한 필요")
+                        .setMessage("미니 플레이어가 재생 중인 음악을 보여주려면 '알림 접근' 허용이 필요해요. 설정에서 RusiWay를 켜주세요.")
+                        .setPositiveButton("설정으로 이동") { _, _ -> openNotificationAccessSettings(activity) }
+                        .setNegativeButton("나중에", null)
+                        .show()
+                } catch (_: Throwable) { }
+            }
             return
         }
 

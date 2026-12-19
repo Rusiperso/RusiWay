@@ -1054,7 +1054,40 @@ object PanelDragHelper {
             bgIncidentCheckBox,         // 앱이 뒤에 있어도 사고 팝업
             emergencyAlertCheckBox      // 긴급차량 접근 알림 표시
         )
+        // 12/18 시험: 당근비전(콤마 ip:7000 화면)을 앱 안에서 지도와 나눠 보기. #문제시 원복
+        fun visionSwitch(label: String, key: String, def: Boolean) = android.widget.Switch(context).apply {
+            text = label
+            isChecked = pref.getBoolean(key, def)
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(40, 0, 40, 32)
+        }
+        val visionSplitSwitch = visionSwitch("당근비전 분할 화면 (콤마 연결 시)", CarrotVisionSplit.PREF_ON, false)
+        val visionVerticalSwitch = visionSwitch("위아래로 나누기 (끄면 좌우)", CarrotVisionSplit.PREF_VERTICAL, false)
+        val visionFirstSwitch = visionSwitch("당근비전을 왼쪽/위에 (끄면 지도가 왼쪽/위)", CarrotVisionSplit.PREF_VISION_FIRST, true)
+        val visionAutoSwitch = visionSwitch("주행 비전 자동 시작", CarrotVisionSplit.PREF_AUTOSTART, false)
+        val visionRatioText = android.widget.TextView(context).apply {
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = 13f
+            setPadding(40, 0, 40, 0)
+            text = "당근비전 크기 ${pref.getInt(CarrotVisionSplit.PREF_RATIO, 50)}%"
+        }
+        val visionRatioBar = android.widget.SeekBar(context).apply {
+            max = 50
+            progress = pref.getInt(CarrotVisionSplit.PREF_RATIO, 50).coerceIn(30, 80) - 30
+            setPadding(60, 0, 60, 32)
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
+                    visionRatioText.text = "당근비전 크기 ${p + 30}%"
+                }
+                override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
+                override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {
+                    pref.edit().putInt(CarrotVisionSplit.PREF_RATIO, (sb?.progress ?: 20) + 30).apply()
+                    onSaved?.invoke()
+                }
+            })
+        }
         val displayCommonItems = listOf<View>(
+            visionSplitSwitch, visionVerticalSwitch, visionFirstSwitch, visionAutoSwitch, visionRatioText, visionRatioBar,
             dayNightRow,                    // 지도 밝기 (자동/항상 낮/항상 밤)
             distanceFormatKmCheckBox,       // 1000m 이상일 때 km 단위로 거리 표시
             showMiniPlayerCheckBox,          // 미니 플레이어 표시
@@ -1514,6 +1547,10 @@ object PanelDragHelper {
                     .putBoolean("show_category_button", showCategoryButtonCheckBox.isChecked)
                     .putBoolean("show_favorites_button", showFavoritesButtonCheckBox.isChecked)
                     .putBoolean("show_carrot_button", showCarrotButtonCheckBox.isChecked)
+                    .putBoolean(CarrotVisionSplit.PREF_ON, visionSplitSwitch.isChecked)
+                    .putBoolean(CarrotVisionSplit.PREF_VERTICAL, visionVerticalSwitch.isChecked)
+                    .putBoolean(CarrotVisionSplit.PREF_VISION_FIRST, visionFirstSwitch.isChecked)
+                    .putBoolean(CarrotVisionSplit.PREF_AUTOSTART, visionAutoSwitch.isChecked)
                     .putBoolean("map_center_exact", mapCenterModeCheckBox.isChecked)
                     .putBoolean("manual_update_only", manualUpdateOnlyCheckBox.isChecked)
                     .putBoolean(MenuButtonDetach.PREF_KEY, detachMenuButtonCheckBox.isChecked)

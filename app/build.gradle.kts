@@ -23,9 +23,9 @@ android {
         applicationId = "com.tmap.nda"
         minSdk = 26
         targetSdk = 36
-        versionCode = 639
-        versionName = "1.0.22"   // 겉으로 보이는 번호(APK 정보). 내부 번호는 아래 INTERNAL_VERSION
-        buildConfigField("String", "INTERNAL_VERSION", "\"20.0.22\"")   // 내부 번호 = 겉 번호 + 19(1.0.05 -> 20.0.05). 업데이트 비교·로그·깃허브 태그용, 릴리즈마다 겉 번호와 같이 올림
+        versionCode = 640
+        versionName = "1.0.23"   // 겉으로 보이는 번호(APK 정보). 내부 번호는 아래 INTERNAL_VERSION
+        buildConfigField("String", "INTERNAL_VERSION", "\"20.0.23\"")   // 내부 번호 = 겉 번호 + 19(1.0.05 -> 20.0.05). 업데이트 비교·로그·깃허브 태그용, 릴리즈마다 겉 번호와 같이 올림
 
         // v: 재억 요청(2026-09-22) - 디스코드 웹훅 주소가 코드에 그대로 박혀 공개 저장소에
         // 커밋되면 스팸봇이 깃허브를 긁어서 찾아내 도배 → 디스코드가 웹훅을 자동 삭제하는
@@ -77,6 +77,11 @@ android {
     packaging {
       resources {
         excludes += "/META-INF/{AL2.0,LGPL2.1}"
+      }
+      // 12/17 시험: 카링킷에서 앱 코드가 켜지기 전 3.3초(코드 105MB를 압축 풀며 읽는 시간 의심) -
+      // 코드 파일을 압축 없이 담아 바로 읽게 함. 효과 없으면 이 블록만 지우면 원복. #문제시 원복
+      dex {
+        useLegacyPackaging = false
       }
     }
 }

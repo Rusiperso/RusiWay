@@ -278,6 +278,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 binding.btnNearbyCategory?.visibility = if (prefs.getBoolean("show_category_button", true)) View.VISIBLE else View.GONE
                 binding.btnFavorites?.visibility = if (prefs.getBoolean("show_favorites_button", true)) View.VISIBLE else View.GONE
                 CarrotSettingsLink.sync(this@KakaoNaviActivity, binding.btnCarrotSettings)
+                CarrotVisionSplit.sync(this@KakaoNaviActivity)
                 syncMenuButtonDetach()
                 binding.btnToggleTopPanel?.visibility = if (prefs.getBoolean("show_toggle_top_panel_button", false)) View.VISIBLE else View.GONE
                 binding.flMiniPlayerContainer?.let { outer ->
@@ -1532,6 +1533,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         }
 
         OpenpilotStateRepository.state.observe(this) { state ->
+            CarrotVisionSplit.sync(this@KakaoNaviActivity) // 12/19 카카오 화면에서도 당근비전 분할. #문제시 원복
             // v4.23: MapActivity와 동일 - 원본 active 대신 안정화된 displayActive 사용,
             // 진동이 심하면 "OP 불안정"으로 표시. #문제시 원복
             binding.tvActiveStatus?.visibility = View.VISIBLE
@@ -5709,6 +5711,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
     override fun onDestroy() {
         super.onDestroy()
         GuideExclusive.unregisterKakaoActivity(this)
+        CarrotVisionSplit.release(this)
         // v4.24: MapActivity와 동일 이유로 추가. #문제시 원복
         NavLogger.d(this, "[KakaoNaviActivity lifecycle] onDestroy (isFinishing=$isFinishing, isChangingConfigurations=$isChangingConfigurations)")
         try { voiceAssistant.shutdown() } catch (e: Exception) { }

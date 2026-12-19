@@ -84,6 +84,7 @@
          전에 시스템이 막고 있었음. 콤마는 항상 같은 차 안 사설 네트워크에 있는 로컬 기기라
          암호화가 필요 없는 통신 상대라서 허용함. #문제시 원복 -->
     <application
+        android:name=".TmapNdaApp"
         android:largeHeap="true"
         android:allowBackup="true"
         android:icon="@mipmap/ic_rusi"

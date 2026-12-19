@@ -1,0 +1,120 @@
+package com.tmap.nda
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.Context
+import android.graphics.Color
+import android.view.Gravity
+import android.view.ViewGroup
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+
+/**
+ * 시험(12/18): 콤마 ip:7000 당근 화면(비전)을 앱 안에 웹 화면으로 띄우고, 지도 화면과 나눠 보여준다.
+ * 설정 → 공통 설정 → 화면 에서 켜고 끄며, 방향/순서/크기를 고른다. 꺼두면 예전과 똑같음. #문제시 원복
+ */
+object CarrotVisionSplit {
+    const val PREF_ON = "carrot_vision_split"
+    const val PREF_VERTICAL = "carrot_vision_split_vertical"
+    const val PREF_VISION_FIRST = "carrot_vision_first"
+    const val PREF_RATIO = "carrot_vision_ratio"
+    const val PREF_AUTOSTART = "carrot_vision_autostart"
+
+    private class VisionWebView(context: Context) : WebView(context) {
+        var key: String = ""
+    }
+
+    private fun findWeb(content: ViewGroup): VisionWebView? {
+        for (i in 0 until content.childCount) {
+            val c = content.getChildAt(i)
+            if (c is VisionWebView) return c
+        }
+        return null
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    fun sync(activity: Activity) {
+        val content = activity.findViewById<ViewGroup>(android.R.id.content) as? FrameLayout ?: return
+        val root = content.getChildAt(0) ?: return
+        if (root is VisionWebView) return
+        val prefs = activity.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
+        val on = prefs.getBoolean(PREF_ON, false)
+        val ip = OpenpilotStateRepository.state.value?.ip?.takeIf { it.isNotBlank() && it != "-" }
+        val existing = findWeb(content)
+
+        if (!on || ip == null) {
+            if (existing != null) {
+                content.removeView(existing)
+                existing.stopLoading()
+                existing.destroy()
+                val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                root.layoutParams = lp
+            }
+            return
+        }
+
+        val w = content.width
+        val h = content.height
+        if (w <= 0 || h <= 0) {
+            content.post { sync(activity) }
+            return
+        }
+        val vertical = prefs.getBoolean(PREF_VERTICAL, false)
+        val visionFirst = prefs.getBoolean(PREF_VISION_FIRST, true)
+        val ratio = prefs.getInt(PREF_RATIO, 50).coerceIn(30, 80)
+        val key = "$ip|$vertical|$visionFirst|$ratio|$w|$h"
+        if (existing != null && existing.key == key) return
+
+        val host = if (ip.contains(':')) "[$ip]" else ip
+        val url = "http://$host:7000"
+        val web = existing ?: VisionWebView(activity).apply {
+            setBackgroundColor(Color.BLACK)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, u: String?) {
+                    // 12/19: 자동 시작 - 화면에 "주행 비전 시작" 버튼이 나타나면 눌러줌(최대 20초). #문제시 원복
+                    if (!prefs.getBoolean(PREF_AUTOSTART, false)) return
+                    view?.evaluateJavascript(
+                        "(function(){var n=0;var t=setInterval(function(){n++;var els=document.querySelectorAll('button,a,div,span');" +
+                        "for(var i=0;i<els.length;i++){var e=els[i];if(e.children.length<=2&&(e.textContent||'').indexOf('주행 비전 시작')>=0){e.click();clearInterval(t);return;}}" +
+                        "if(n>40)clearInterval(t);},500);})();", null)
+                }
+            }
+            loadUrl(url)
+            content.addView(this)
+        }
+        web.key = key
+
+        val visPx = if (vertical) h * ratio / 100 else w * ratio / 100
+        val wayGravity: Int
+        val visGravity: Int
+        if (vertical) {
+            wayGravity = if (visionFirst) Gravity.BOTTOM else Gravity.TOP
+            visGravity = if (visionFirst) Gravity.TOP else Gravity.BOTTOM
+            web.layoutParams = FrameLayout.LayoutParams(w, visPx, visGravity)
+            root.layoutParams = FrameLayout.LayoutParams(w, h - visPx, wayGravity)
+        } else {
+            wayGravity = if (visionFirst) Gravity.END else Gravity.START
+            visGravity = if (visionFirst) Gravity.START else Gravity.END
+            web.layoutParams = FrameLayout.LayoutParams(visPx, h, visGravity)
+            root.layoutParams = FrameLayout.LayoutParams(w - visPx, h, wayGravity)
+        }
+        web.requestLayout()
+    }
+
+    /** 화면이 닫힐 때 웹 화면 정리 */
+    fun release(activity: Activity) {
+        val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
+        findWeb(content)?.let {
+            content.removeView(it)
+            it.stopLoading()
+            it.destroy()
+        }
+    }
+}
