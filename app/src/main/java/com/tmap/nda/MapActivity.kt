@@ -328,6 +328,16 @@ class MapActivity : AppCompatActivity() {
         })
     }
 
+    // 호출어("헤이 루시" 등) 듣기 - 설정에서 켠 경우에만, 이 화면이 앞에 있는 동안만 동작
+    private val wakeWordListener by lazy {
+        WakeWordListener(this) { cmd ->
+            runOnUiThread {
+                if (cmd.isNotEmpty()) {
+                    if (!voiceAssistant.handle(cmd, strict = true)) startVoiceSearch()
+                } else startVoiceSearch()
+            }
+        }
+    }
     private fun startVoiceSearch() {
         val intent = voiceAssistant.recognizerIntent()
         try {
@@ -4856,6 +4866,9 @@ class MapActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        try {
+            wakeWordListener.start()
+        } catch (_: Exception) {}
         FrameJankMonitor.reset()
         if (::binding.isInitialized) { // 세로 화면에서 즐겨찾기·메뉴 아이콘 자리가 안 잡히던 것 대비(12/16)
             binding.root.post { QuickIconGrid.refreshAll(this@MapActivity) }
@@ -4959,6 +4972,7 @@ class MapActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        try { wakeWordListener.stop() } catch (_: Exception) {}
         android.view.Choreographer.getInstance().removeFrameCallback(tmapDriverFrame)
         NavLogger.d(this, "[MapActivity lifecycle] onPause (KakaoNaviActivity가 위에 뜨는 중일 수 있음 - handleWillResignActive가 이 타이밍에 KNSDK로 전달됨)")
         // v: 위 onResume에서 0.3초 지연 예약해둔 KNSDK 활성화 호출이 아직 실행 전이면 취소.

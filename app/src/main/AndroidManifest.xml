@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- v: 지금까지 IP 대역으로만 "와이파이인지 모바일인지" 추측했는데, 이 권한으로
          실제 연결된 Wi-Fi 이름(SSID)까지 로그에 정확히 남길 수 있음 - 클라이언트

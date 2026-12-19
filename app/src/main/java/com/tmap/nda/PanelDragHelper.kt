@@ -691,6 +691,20 @@ object PanelDragHelper {
             setTextColor(android.graphics.Color.WHITE)
             setPadding(40, 0, 40, 32)
         }
+        val wakeWordSwitch = android.widget.Switch(context).apply {
+            text = "호출어로 부르기 (티맵 화면이 켜져 있을 때만 듣기)"
+            isChecked = pref.getBoolean(WakeWordListener.PREF_ENABLED, false)
+            setTextColor(android.graphics.Color.WHITE)
+            setPadding(40, 0, 40, 8)
+        }
+        val wakeWordNameEdit = android.widget.EditText(context).apply {
+            hint = "부르는 이름 (예: 헤이 루시)"
+            setText(pref.getString(WakeWordListener.PREF_NAME, WakeWordListener.DEFAULT_NAME))
+            setTextColor(android.graphics.Color.WHITE)
+            setHintTextColor(android.graphics.Color.GRAY)
+            setSingleLine()
+            setPadding(40, 8, 40, 32)
+        }
         // v: 재억 요청(2026-09-15) - 차량 USB(AA 액세서리 모드) 연결시 폰 화면을 검게
         // 덮는 기능. 엔미러 안 쓰는 사람에게도 적용될 수 있어서 기본값 꺼짐(false),
         // 필요한 사람만 켜서 쓰게 함. #문제시 원복
@@ -1134,6 +1148,7 @@ object PanelDragHelper {
             distanceFormatKmCheckBox,       // 1000m 이상일 때 km 단위로 거리 표시
             showMiniPlayerCheckBox,          // 미니 플레이어 표시
             showToggleTopPanelButtonCheckBox, // 상단바 표시/숨김 플로팅 버튼 보이기
+            wakeWordSwitch, wakeWordNameEdit,
             mapCenterModeCheckBox,            // 내 차 위치 정중앙(끄면 운전자 쪽)
             blackScreenOnUsbConnectCheckBox,  // 차량 연결시 폰 화면 블랙 처리
             touchLockSwitch                   // 블랙 중 폰 터치 잠금(차량 터치는 그대로)
@@ -1600,6 +1615,8 @@ object PanelDragHelper {
                     .putBoolean(PopupCard.LOCK_PREF_KEY, lockPopupsCheckBox.isChecked)
                     .putBoolean("show_cancel_waypoint_button", showCancelWaypointButtonCheckBox.isChecked)
                     .putBoolean("show_toggle_top_panel_button", showToggleTopPanelButtonCheckBox.isChecked)
+                    .putBoolean(WakeWordListener.PREF_ENABLED, wakeWordSwitch.isChecked)
+                    .putString(WakeWordListener.PREF_NAME, wakeWordNameEdit.text.toString().trim().ifEmpty { WakeWordListener.DEFAULT_NAME })
                     .putBoolean("tmap_satellite_view_enabled", satelliteViewCheckBox.isChecked)
                     .putBoolean("naver_satellite_view_enabled", naverSatelliteViewCheckBox.isChecked)
                     .putBoolean("naver_options_in_menu", naverBundleSwitch.isChecked)
