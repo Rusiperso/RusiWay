@@ -317,8 +317,10 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         try {
             if (muted) {
                 VolumeHelper.captureCurrentVolumePercent(this)
-                VolumeHelper.setTmapVolume(this, 0)
-                KakaoSdkState.lastAppliedTmapVolume = 0
+                // 12/20: 길안내 강제 모드에선 0이 아니라 길안내 음량(안전정보 멘트만 통과시키는 필터가 걸려 있음). #문제시 원복: 0
+                val tv = if (VolumeHelper.tmapForcedMute) VolumeHelper.forcedTmapVolume(this) else 0
+                VolumeHelper.setTmapVolume(this, tv)
+                KakaoSdkState.lastAppliedTmapVolume = tv
             }
             // MapActivity와 동일한 철학: 음소거 해제 상태에선 볼륨을 아예 안 건드림(사용자가
             // 하드웨어 버튼 등으로 맞춰둔 값을 그대로 둠). 명시적 해제 액션은
@@ -607,6 +609,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     WindowInsetsCompat.Type.mandatorySystemGestures()
             )
             view.setPadding(UiMargin.effectiveLeft(this, safeArea.left), safeArea.top, safeArea.right, safeArea.bottom)
+            UiMargin.extendMapUnderMargin(view, binding.naviView, UiMargin.effectiveLeft(this, safeArea.left) - safeArea.left)
             com.tmap.nda.miniplayer.MiniPlayerManager.topSafeInsetPx = safeArea.top
             // v3.0: Tmap 화면과 동일하게 보조패널 스크롤 하단에도 안전여백 추가 (사용자 지적 5번)
             binding.svSecondaryPanel?.let { panel ->
@@ -776,7 +779,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
         guidance.judgeOverSpeedAlert = { code, a, b, c, d ->
             // 재억 요청(2026-09-30): 50으로 달리는데 1km 앞 30 카메라가 잡히면 1km 전부터 경고음이 났음.
             // 시내에선 1km가 너무 멀어서 카메라까지 300m 이내일 때만 허용. 거리를 모르면(c<=0) 속도 조건만. #문제시 원복
-            val allow = a <= 0 || (b > a * 1.1 && (c <= 0 || c <= 300))
+            val allow = a <= 0 || (b > a * 1.1 + OverSpeedRule.GPS_MARGIN_KPH && (c <= 0 || c <= 300))
             NavLogger.d(
                 this,
                 "[카카오과속알림진단] code=$code a=$a b=$b c=$c d=$d 허용=$allow " +

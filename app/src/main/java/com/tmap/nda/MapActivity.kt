@@ -451,6 +451,7 @@ class MapActivity : AppCompatActivity() {
             )
             // 지도(root)는 좌/상/우만 인셋 적용, 하단은 지도가 풀스크린으로 남도록 0 유지
             v.setPadding(UiMargin.effectiveLeft(this, safeArea.left), safeArea.top, safeArea.right, 0)
+            UiMargin.extendMapUnderMargin(v, binding.tmapUILayout, UiMargin.effectiveLeft(this, safeArea.left) - safeArea.left)
             com.tmap.nda.miniplayer.MiniPlayerManager.topSafeInsetPx = safeArea.top
 
             // v3.8: 티맵 SDK 내부 하단 메뉴(주행종료/현재위치/메뉴)는 tmapUILayout의
@@ -2451,7 +2452,7 @@ class MapActivity : AppCompatActivity() {
             SdiDataRepository.cameraApproachWarned = false
         }
         val shouldWarn = if (nearCamera) {
-            speedKph > limit * 1.1 && !SdiDataRepository.cameraApproachWarned
+            speedKph > limit * 1.1 + OverSpeedRule.GPS_MARGIN_KPH && !SdiDataRepository.cameraApproachWarned
         } else {
             // 2026-11-18 재억 지시 - 카메라 근처가 아닐 땐 경고음 안 냄(카카오·네이버 길안내와 같은 조건). 원복: 아래 false를 예전 식으로
             // speedKph > limit * 1.1 && now - SdiDataRepository.lastOverSpeedWarningTime > 8000L

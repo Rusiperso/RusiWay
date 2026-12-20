@@ -37,11 +37,19 @@ object GuideEngineSettings {
             style(naverBtn, naver, AppAccent.NAVER_GREEN)
             val keysOk = if (naver) NaverDirectionsClient.hasKeys(context) else hasKakaoNativeKey(context)
             status.text = "현재: ${if (naver) "네이버" else "카카오"} 길안내 · 키 ${if (keysOk) "입력됨" else "입력 필요"}\n" +
-                "바꾸거나 키를 고치려면 아래 버튼을 눌러주세요. 저장하면 앱이 다시 시작돼요."
+                "키가 입력돼 있으면 버튼을 누르는 즉시 바뀌고 앱이 다시 시작돼요. 키를 고치려면 버튼을 길게 눌러주세요."
         }
 
-        kakaoBtn.setOnClickListener { showKeyDialog(context, naver = false) }
-        naverBtn.setOnClickListener { showKeyDialog(context, naver = true) }
+        // 키가 이미 저장돼 있으면 팝업 없이 바로 바꾸고 재시작. 키가 없을 때만 키 입력 팝업. #문제시 원복
+        kakaoBtn.setOnClickListener {
+            if (hasKakaoNativeKey(context)) switchNow(context, naver = false) else showKeyDialog(context, naver = false)
+        }
+        naverBtn.setOnClickListener {
+            if (NaverDirectionsClient.hasKeys(context)) switchNow(context, naver = true) else showKeyDialog(context, naver = true)
+        }
+        // 키를 고치고 싶으면 버튼을 길게 누르면 키 입력 팝업이 뜸
+        kakaoBtn.setOnLongClickListener { showKeyDialog(context, naver = false); true }
+        naverBtn.setOnLongClickListener { showKeyDialog(context, naver = true); true }
         refresh()
 
         val row = LinearLayout(context).apply {
@@ -71,6 +79,14 @@ object GuideEngineSettings {
         }
         v.setTextColor(if (selected) Color.parseColor("#212121") else Color.parseColor("#DDDDDD"))
         v.setTypeface(null, if (selected) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+    }
+
+    /** 키가 이미 있을 때: 묻지 않고 엔진만 바꾸고 앱을 다시 시작한다. 이미 그 엔진이면 아무 것도 안 함. */
+    private fun switchNow(context: Context, naver: Boolean) {
+        if (GuideEngine.isNaver(context) == naver) return
+        GuideEngine.set(context, if (naver) GuideEngine.NAVER else GuideEngine.KAKAO)
+        com.tmap.nda.GlassToast.makeText(context, "저장했어요. 앱을 다시 시작합니다.", Toast.LENGTH_SHORT).show()
+        AppRestart.restart(context)
     }
 
     /** 고른 엔진의 키를 넣는 팝업. 저장하면 엔진을 바꾸고 앱을 다시 시작한다. */

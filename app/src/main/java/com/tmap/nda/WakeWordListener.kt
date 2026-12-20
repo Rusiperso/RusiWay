@@ -124,23 +124,30 @@ class WakeWordListener(
     }
 
     private fun wl(m: String) { android.util.Log.i("WakeWord", m); NavLogger.d(activity, m) }
-    // 듣기를 시작할 때마다 나는 "띠링" 소리(알림 소리 쪽)를 듣는 동안만 막음. 호출이 되거나 화면을 떠나면 원래대로 돌려놓음.
-    private var weMuted = false
+    // 듣기를 시작할 때마다 나는 "띠링" 소리를 듣는 동안만 막음(알림·시스템 소리 줄). 호출이 되거나 화면을 떠나면 원래대로 돌려놓음.
+    // 어느 줄로 소리가 나는지는 폰마다 달라서 두 줄 다 막고, 막았는지 로그로 남김.
+    private val beepStreams = intArrayOf(android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM)
+    private val mutedByUs = HashSet<Int>()
     private val am get() = activity.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
     private fun muteBeep() {
-        if (weMuted) return
-        try {
-            if (am.isStreamMute(android.media.AudioManager.STREAM_NOTIFICATION)) return // 이미 꺼져 있으면 건드리지 않음
-            am.adjustStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.ADJUST_MUTE, 0)
-            weMuted = true
-            prefs.edit().putBoolean("wake_beep_muted", true).apply()
-        } catch (e: Exception) { wl("[호출어] 띠링 소리 막기 실패: ${e.message}") }
+        if (mutedByUs.isNotEmpty()) return
+        val sb = StringBuilder()
+        for (st in beepStreams) {
+            try {
+                if (am.isStreamMute(st)) { sb.append("[$st 이미꺼짐]"); continue } // 이미 꺼져 있으면 건드리지 않음
+                am.adjustStreamVolume(st, android.media.AudioManager.ADJUST_MUTE, 0)
+                mutedByUs.add(st)
+                sb.append("[$st 막음→확인=${am.isStreamMute(st)}]")
+            } catch (e: Exception) { sb.append("[$st 실패:${e.message}]") }
+        }
+        if (mutedByUs.isNotEmpty()) prefs.edit().putString("wake_beep_muted_streams", mutedByUs.joinToString(",")).apply()
+        wl("[호출어] 띠링 소리 막기 $sb")
     }
     private fun unmuteBeep() {
-        if (!weMuted) return
-        weMuted = false
-        try { am.adjustStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
-        prefs.edit().putBoolean("wake_beep_muted", false).apply()
+        if (mutedByUs.isEmpty()) return
+        for (st in mutedByUs) { try { am.adjustStreamVolume(st, android.media.AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {} }
+        mutedByUs.clear()
+        prefs.edit().remove("wake_beep_muted_streams").remove("wake_beep_muted").apply()
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -164,10 +171,14 @@ class WakeWordListener(
 
     /** 화면이 앞에 올 때 호출 */
     fun start() {
-        // 앱이 꺼지는 바람에 소리 막은 채로 남았으면 복구
-        if (prefs.getBoolean("wake_beep_muted", false) && !weMuted) {
-            try { am.adjustStreamVolume(android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {}
-            prefs.edit().putBoolean("wake_beep_muted", false).apply()
+        // 앱이 꺼지는 바람에 소리 막은 채로 남았으면 복구(옛 버전이 남긴 알림 줄 포함)
+        val left = prefs.getString("wake_beep_muted_streams", null)
+        val old = prefs.getBoolean("wake_beep_muted", false)
+        if ((left != null || old) && mutedByUs.isEmpty()) {
+            val sts = (left?.split(",")?.mapNotNull { it.toIntOrNull() } ?: emptyList()).toMutableList()
+            if (old) sts.add(android.media.AudioManager.STREAM_NOTIFICATION)
+            for (st in sts.distinct()) { try { am.adjustStreamVolume(st, android.media.AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) {} }
+            prefs.edit().remove("wake_beep_muted_streams").remove("wake_beep_muted").apply()
         }
         wl("[호출어] start 호출 enabled=${prefs.getBoolean(PREF_ENABLED, false)}")
         wanted = true
@@ -203,7 +214,7 @@ class WakeWordListener(
             r.setRecognitionListener(listener)
             recognizer = r
             running = true
-            r.startListening(Intent())
+            r.startListening(Intent().also { startFeed(it) })
             wl("[호출어] 듣기 시작 (호출어='${name()}')")
         } catch (e: Exception) {
             wl("[호출어] 시작 실패: ${e.message}")
@@ -216,9 +227,54 @@ class WakeWordListener(
         putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ko-KR")
         putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
         putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+
+    }
+
+    // 음악 끊김 해결(12/20): 구글 인식기는 마이크를 직접 열 때마다 "독점 소리 초점"(req=4)을 가져가 유튜브뮤직 등이 멈춤.
+    // 대신 우리가 AudioRecord로 마이크를 열어 그 소리를 인식기에 파이프로 넘겨주면(안드13+) 인식기는 마이크를 안 열어 초점을 안 가져감. #문제시 원복
+    private var feedRec: android.media.AudioRecord? = null
+    @Volatile private var feedOn = false
+    private fun stopFeed() {
+        feedOn = false
+        try { feedRec?.stop() } catch (_: Exception) {}
+        try { feedRec?.release() } catch (_: Exception) {}
+        feedRec = null
+    }
+    private fun startFeed(intent: android.content.Intent) {
+        stopFeed()
+        if (android.os.Build.VERSION.SDK_INT < 33 || !prefs.getBoolean("wake_feed_mic", true)) return
+        try {
+            val rate = 16000
+            val minBuf = android.media.AudioRecord.getMinBufferSize(rate, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT)
+            @Suppress("MissingPermission")
+            val rec = android.media.AudioRecord(android.media.MediaRecorder.AudioSource.VOICE_RECOGNITION, rate,
+                android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, maxOf(minBuf, 8192) * 2)
+            if (rec.state != android.media.AudioRecord.STATE_INITIALIZED) { rec.release(); wl("[호출어] 마이크 직접 열기 실패 - 기본 방식"); return }
+            val pipe = android.os.ParcelFileDescriptor.createPipe()
+            val rd = pipe[0]; val wr = pipe[1]
+            intent.putExtra("android.speech.extra.AUDIO_SOURCE", rd)
+            intent.putExtra("android.speech.extra.AUDIO_SOURCE_CHANNEL_COUNT", 1)
+            intent.putExtra("android.speech.extra.AUDIO_SOURCE_ENCODING", android.media.AudioFormat.ENCODING_PCM_16BIT)
+            intent.putExtra("android.speech.extra.AUDIO_SOURCE_SAMPLING_RATE", rate)
+            feedRec = rec; feedOn = true
+            rec.startRecording()
+            Thread {
+                val out = android.os.ParcelFileDescriptor.AutoCloseOutputStream(wr)
+                val buf = ByteArray(3200)
+                try {
+                    while (feedOn) {
+                        val n = rec.read(buf, 0, buf.size)
+                        if (n <= 0) break
+                        out.write(buf, 0, n)
+                    }
+                } catch (_: Exception) {
+                } finally { try { out.close() } catch (_: Exception) {}; try { rd.close() } catch (_: Exception) {} }
+            }.start()
+        } catch (e: Exception) { wl("[호출어] 마이크 넘겨주기 실패: ${e.message}") }
     }
 
     private fun release() {
+        stopFeed()
         running = false
         try { recognizer?.cancel(); recognizer?.destroy() } catch (_: Exception) {}
         recognizer = null
@@ -284,6 +340,7 @@ class WakeWordListener(
             val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
             if (l.isNotEmpty()) wl("[호출어] 들림: ${l.first()}")
             if (feed(l, "마이크")) return
+            stopFeed()
             running = false
             try { recognizer?.destroy() } catch (_: Exception) {}
             recognizer = null
@@ -291,6 +348,7 @@ class WakeWordListener(
         }
         override fun onError(error: Int) {
             android.util.Log.i("WakeWord", "오류코드 $error")
+            stopFeed()
             running = false
             try { recognizer?.destroy() } catch (_: Exception) {}
             recognizer = null

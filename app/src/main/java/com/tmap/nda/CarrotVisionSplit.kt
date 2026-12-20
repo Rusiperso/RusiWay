@@ -77,13 +77,19 @@ object CarrotVisionSplit {
             settings.cacheMode = WebSettings.LOAD_DEFAULT
             settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
             webViewClient = object : WebViewClient() {
+                override fun onReceivedError(view: WebView?, request: android.webkit.WebResourceRequest?, error: android.webkit.WebResourceError?) {
+                    // 콤마가 아직 안 떠서 못 불러왔으면 3초 뒤 다시 시도 (자동 시작이 켜져 있을 때만)
+                    if (request?.isForMainFrame == true && prefs.getBoolean(PREF_AUTOSTART, false)) view?.postDelayed({ view.reload() }, 3000)
+                }
                 override fun onPageFinished(view: WebView?, u: String?) {
                     // 12/19: 자동 시작 - 화면에 "주행 비전 시작" 버튼이 나타나면 눌러줌(최대 20초). #문제시 원복
                     if (!prefs.getBoolean(PREF_AUTOSTART, false)) return
+                    // 12/20: 예전엔 글자가 들어 있는 첫 요소(버튼을 감싼 바깥 칸)를 눌러서 버튼이 안 눌렸음. 버튼(btnStartVision)을 직접 누름.
                     view?.evaluateJavascript(
-                        "(function(){var n=0;var t=setInterval(function(){n++;var els=document.querySelectorAll('button,a,div,span');" +
-                        "for(var i=0;i<els.length;i++){var e=els[i];if(e.children.length<=2&&(e.textContent||'').indexOf('주행 비전 시작')>=0){e.click();clearInterval(t);return;}}" +
-                        "if(n>40)clearInterval(t);},500);})();", null)
+                        "(function(){var n=0;var t=setInterval(function(){n++;var b=document.getElementById('btnStartVision');" +
+                        "if(!b){var bs=document.querySelectorAll('button');for(var i=0;i<bs.length;i++){if((bs[i].textContent||'').indexOf('주행 비전 시작')>=0){b=bs[i];break;}}}" +
+                        "if(b&&b.offsetParent!==null){b.click();clearInterval(t);return;}" +
+                        "if(n>120)clearInterval(t);},500);})();", null)
                 }
             }
             loadUrl(url)

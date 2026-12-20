@@ -334,7 +334,8 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingVertical="4dp"
-            android:paddingHorizontal="12dp">
+            android:paddingStart="0dp"
+            android:paddingEnd="12dp">
 
             <!-- v19.3.60: 재억 요청 - 큰 검은 바 배경을 없애고 요소별로 반투명 유리 칩(bg_chip_glass)에
                  따로 떠있게 함. 이 llTopBarRow 전체는 그대로 한 덩어리라 UI편집 드래그/스냅 할 때

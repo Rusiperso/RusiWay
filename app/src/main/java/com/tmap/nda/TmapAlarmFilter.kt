@@ -24,6 +24,7 @@ object TmapAlarmFilter {
     fun filter(list: List<String>): List<String> {
         try {
             if (list.isEmpty() || !enabled()) return list
+            if (VolumeHelper.tmapForcedMute) return forcedFilter(list)
             var out: ArrayList<String>? = null
             val safetyText = list.any { !it.contains("<alarm>") && TAG_REGEX.replace(it, "").let { t -> SAFETY_WORDS.any { w -> t.contains(w) } } }
             // 2026-12-10 진단: 티맵이 읽으려는 안내 문장 목록을 남김("00m 앞 과속단속 구간" 멘트가 요청되는지 확인용).
@@ -50,6 +51,26 @@ object TmapAlarmFilter {
         }
     }
 
+    // 12/20 카카오·네이버 길안내 중: 티맵 SDK 본래 목소리로 카메라·방지턱 같은 안전정보 멘트만 낸다(재억 지시).
+    // 회전 안내·"경로 안내 시작" 같은 나머지 문장과 단독 알림음(과속 34 등, 카카오·네이버가 따로 냄)은 전부 버린다.
+    // 문장 앞에 붙는 카메라 알림음(29/30/33)은 기존처럼 110%+1 넘을 때만. #문제시 원복: 이 분기 제거
+    private val FORCED_WORDS = listOf("카메라", "단속", "사고", "과속", "구간", "안전운전", "스쿨존", "보호구역", "방지턱", "급커브", "교통약자", "낙석", "결빙", "안개", "졸음")
+    private fun forcedFilter(list: List<String>): List<String> {
+        val out = ArrayList<String>()
+        var hasSentence = false
+        for (item in list) {
+            if (item.contains("<alarm>")) {
+                val code = TAG_REGEX.replace(item, "").trim()
+                if (code in setOf("29", "30", "33") && isOver110(code)) out.add(item)
+                continue
+            }
+            val t = TAG_REGEX.replace(item, "")
+            if (FORCED_WORDS.any { t.contains(it) }) { out.add(item); hasSentence = true }
+        }
+        NavLogger.d("[티맵음성강제모드] 목록=${list.map { TAG_REGEX.replace(it, "").trim().take(40) }} → ${if (hasSentence) "통과 ${out.size}개" else "버림"}")
+        return if (!hasSentence) DROP else out
+    }
+
     private fun enabled(): Boolean {
         val ctx = NavLogger.appContext ?: return true
         return ctx.getSharedPreferences("TmapNdaPrefs", android.content.Context.MODE_PRIVATE)
@@ -65,7 +86,7 @@ object TmapAlarmFilter {
         val limit = if (SdiDataRepository.isNearCameraEvent() && camera >= 30) camera else SdiDataRepository.roadLimitSpeed
         val allow = when {
             !fresh || limit < 30 -> true
-            else -> speed > limit * 1.1
+            else -> speed > limit * 1.1 + OverSpeedRule.GPS_MARGIN_KPH
         }
         NavLogger.d("[티맵알림음] 번호=$code 속도=$speed 제한=$limit(×1.1=${limit * 1.1}) 결과=${if (allow) "소리 허용" else "소리 제거"}")
         return allow

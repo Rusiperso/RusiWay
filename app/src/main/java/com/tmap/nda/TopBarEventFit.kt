@@ -21,8 +21,9 @@ object TopBarEventFit {
             val iv = activity.findViewById<View>(R.id.ivTopBarEvent)
             val candidates = listOfNotNull(
                 activity.findViewById<View>(R.id.btnHomeQuickSlot),
-                activity.findViewById<View>(R.id.btnWorkQuickSlot)
-                // 12/16: 메뉴(≡) 버튼은 숨기지 않음 - 좁은 세로 화면에서 이벤트가 뜰 때마다 메뉴가 사라지던 원인
+                activity.findViewById<View>(R.id.btnWorkQuickSlot),
+                // 12/20: 재억 지시 - 집·회사를 숨겨도 안전정보 칩이 잘리면 메뉴(≡)도 숨김(맨 마지막 순서). 12/16엔 빼뒀었음. #문제시 원복: 이 줄 제거
+                activity.findViewById<View>(R.id.btnMoreMenu)
             )
             if (tv == null || candidates.isEmpty()) return
             var pending = false

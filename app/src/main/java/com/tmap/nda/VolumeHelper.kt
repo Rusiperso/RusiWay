@@ -160,6 +160,10 @@ object VolumeHelper {
     @Volatile
     var tmapForcedMute: Boolean = false
 
+    /** 12/20: 카카오·네이버 길안내 중 티맵 SDK 목소리는 카메라·방지턱 같은 안전정보 멘트만 나오게(TmapAlarmFilter) 하고 볼륨은 길안내 음량. 무음(kakao_muted)이면 0. #문제시 원복: 0 반환 */
+    fun forcedTmapVolume(context: Context): Int =
+        if (context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("kakao_muted", false)) 0 else guideVolumePercent(context)
+
     fun applyGuideVolume(context: Context) {
         val percent = guideVolumePercent(context)
         // 카카오 안내 음성(0.0~1.0)
@@ -179,7 +183,7 @@ object VolumeHelper {
         try {
             val tmapMuted = context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
                 .getBoolean("tmap_muted", false)
-            setTmapVolume(context.applicationContext, if (tmapMuted || tmapForcedMute) 0 else percent)
+            setTmapVolume(context.applicationContext, if (tmapForcedMute) forcedTmapVolume(context) else if (tmapMuted) 0 else percent)
         } catch (e: Exception) {
             NavLogger.flushTrace(context, "voice", "[안내음량] 티맵 적용 예외: ${e.message}")
         }

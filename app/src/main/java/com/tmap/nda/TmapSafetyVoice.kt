@@ -13,6 +13,8 @@ import java.util.Locale
  */
 object TmapSafetyVoice {
     const val ENABLED = true
+    /** 12/20 재억 지적: 우리 TTS(구글 목소리)로 말하면 이상한 목소리. 끄고 티맵 SDK 본래 목소리를 쓴다(TmapAlarmFilter 강제모드). 다시 켜려면 true. #문제시 원복 */
+    const val OWN_TTS = false
 
     private var tts: TextToSpeech? = null
     private var ready = false
@@ -24,7 +26,7 @@ object TmapSafetyVoice {
     private var lastSpeakAt = 0L
 
     fun start(ctx: Context) {
-        if (!ENABLED || tts != null) return
+        if (!ENABLED || !OWN_TTS || tts != null) return
         val app = ctx.applicationContext
         tts = TextToSpeech(app) { status ->
             if (status == TextToSpeech.SUCCESS) {
@@ -67,7 +69,7 @@ object TmapSafetyVoice {
 
     /** 위치가 들어올 때마다 부름. 티맵이 알려주는 가장 가까운 안전정보를 단계별로 한 번씩 말한다. */
     fun tick(ctx: Context) {
-        if (!ENABLED) return
+        if (!ENABLED || !OWN_TTS) return
         try {
             val type = SdiDataRepository.sdiType
             val dist = SdiDataRepository.sdiDistance

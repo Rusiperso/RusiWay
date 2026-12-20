@@ -537,6 +537,7 @@ object NaverNavigator {
         ctx.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("naver_minimal_guide_enabled", false)
 
     private fun announceCamera(ctx: Context, speedKmh: Double) {
+        if (!com.tmap.nda.TmapSafetyVoice.OWN_TTS) return // 12/20: 우리 TTS 대신 티맵 SDK 목소리(TmapAlarmFilter 강제모드). #문제시 원복
         val type = com.tmap.nda.SdiDataRepository.sdiType
         val dist = com.tmap.nda.SdiDataRepository.sdiDistance
         val limit = com.tmap.nda.SdiDataRepository.sdiSpeedLimit
@@ -615,7 +616,7 @@ object NaverNavigator {
         val limit = com.tmap.nda.SdiDataRepository.sdiSpeedLimit
         val dist = com.tmap.nda.SdiDataRepository.sdiDistance
         val near = com.tmap.nda.SdiDataRepository.sdiType > 0 && limit >= 30 && dist in 1..300
-        if (!near || muted || speedKmh <= limit * 1.1) return
+        if (!near || muted || speedKmh <= limit * 1.1 + com.tmap.nda.OverSpeedRule.GPS_MARGIN_KPH) return
         val nowMs = android.os.SystemClock.elapsedRealtime()
         if (nowMs - lastCameraBeepAt < 2000L) return
         if (!ctx.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getBoolean("over_speed_warning_enabled", true)) return

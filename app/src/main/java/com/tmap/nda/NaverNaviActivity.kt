@@ -364,8 +364,10 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
         try {
             if (muted) {
                 VolumeHelper.captureCurrentVolumePercent(this)
-                VolumeHelper.setTmapVolume(this, 0)
-                KakaoSdkState.lastAppliedTmapVolume = 0
+                // 12/20: 길안내 강제 모드에선 0이 아니라 길안내 음량(안전정보 멘트만 통과시키는 필터가 걸려 있음). #문제시 원복: 0
+                val tv = if (VolumeHelper.tmapForcedMute) VolumeHelper.forcedTmapVolume(this) else 0
+                VolumeHelper.setTmapVolume(this, tv)
+                KakaoSdkState.lastAppliedTmapVolume = tv
             }
             // MapActivity와 동일한 철학: 음소거 해제 상태에선 볼륨을 아예 안 건드림(사용자가
             // 하드웨어 버튼 등으로 맞춰둔 값을 그대로 둠). 명시적 해제 액션은
@@ -667,6 +669,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
                     WindowInsetsCompat.Type.mandatorySystemGestures()
             )
             view.setPadding(UiMargin.effectiveLeft(this, safeArea.left), safeArea.top, safeArea.right, safeArea.bottom)
+            UiMargin.extendMapUnderMargin(view, if (::naviView.isInitialized) naviView else null, UiMargin.effectiveLeft(this, safeArea.left) - safeArea.left)
             com.tmap.nda.miniplayer.MiniPlayerManager.topSafeInsetPx = safeArea.top
             // v3.0: Tmap 화면과 동일하게 보조패널 스크롤 하단에도 안전여백 추가 (사용자 지적 5번)
             binding.svSecondaryPanel?.let { panel ->

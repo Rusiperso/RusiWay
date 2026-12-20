@@ -133,7 +133,8 @@
             android:orientation="horizontal"
             android:gravity="center_vertical"
             android:paddingVertical="4dp"
-            android:paddingHorizontal="10dp">
+            android:paddingStart="0dp"
+            android:paddingEnd="10dp">
 
             <!-- v19.3.60: 재억 요청 - 큰 바 배경 없애고 요소별 반투명 유리 칩(bg_chip_glass)으로.
                  llTopBarRow 전체가 한 덩어리라 UI편집 드래그해도 항상 같이 이동함. #문제시 원복 -->
