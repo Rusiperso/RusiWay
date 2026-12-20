@@ -1130,32 +1130,8 @@ object PanelDragHelper {
                 }
             })
         }
-        val leftMarginText = android.widget.TextView(context).apply {
-            setTextColor(android.graphics.Color.WHITE)
-            textSize = 13f
-            setPadding(40, 0, 40, 0)
-            text = "왼쪽 여백 ${UiMargin.left(context)}px (차량 사이드바 등에 가려지는 폭, 이 안쪽으로는 버튼·상단바가 못 들어감)"
-        }
-        val leftMarginBar = android.widget.SeekBar(context).apply {
-            max = 40
-            progress = (UiMargin.left(context) / 10).coerceIn(0, 40)
-            setPadding(60, 0, 60, 32)
-            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: android.widget.SeekBar?, p: Int, fromUser: Boolean) {
-                    leftMarginText.text = "왼쪽 여백 ${p * 10}px (차량 사이드바 등에 가려지는 폭, 이 안쪽으로는 버튼·상단바가 못 들어감)"
-                }
-                override fun onStartTrackingTouch(sb: android.widget.SeekBar?) {}
-                override fun onStopTrackingTouch(sb: android.widget.SeekBar?) {
-                    val px = (sb?.progress ?: 0) * 10
-                    pref.edit().putInt(UiMargin.PREF_KEY, px).apply()
-                    ActionLog.ok("왼쪽 여백 설정", "${px}px")
-                    sb?.rootView?.requestApplyInsets()
-                    onSaved?.invoke()
-                }
-            })
-        }
         val displayCommonItems = listOf<View>(
-            visionSplitSwitch, visionVerticalSwitch, visionFirstSwitch, visionAutoSwitch, visionRatioText, visionRatioBar, leftMarginText, leftMarginBar,
+            visionSplitSwitch, visionVerticalSwitch, visionFirstSwitch, visionAutoSwitch, visionRatioText, visionRatioBar,
             dayNightRow,                    // 지도 밝기 (자동/항상 낮/항상 밤)
             distanceFormatKmCheckBox,       // 1000m 이상일 때 km 단위로 거리 표시
             showMiniPlayerCheckBox,          // 미니 플레이어 표시

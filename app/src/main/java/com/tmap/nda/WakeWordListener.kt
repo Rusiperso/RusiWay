@@ -265,6 +265,14 @@ class WakeWordListener(
                     while (feedOn) {
                         val n = rec.read(buf, 0, buf.size)
                         if (n <= 0) break
+                        // 12/20 소리 키움(x3, 넘치면 자름): 직접 열 때보다 작게 들려 멀리서 못 알아듣던 것 보정. #문제시 원복
+                        var k = 0
+                        while (k + 1 < n) {
+                            val v = ((buf[k].toInt() and 0xFF) or (buf[k + 1].toInt() shl 8)).toShort().toInt() * 3
+                            val c = v.coerceIn(-32768, 32767)
+                            buf[k] = (c and 0xFF).toByte(); buf[k + 1] = ((c shr 8) and 0xFF).toByte()
+                            k += 2
+                        }
                         out.write(buf, 0, n)
                     }
                 } catch (_: Exception) {
@@ -275,6 +283,7 @@ class WakeWordListener(
 
     private fun release() {
         stopFeed()
+        handler.removeCallbacks(partialFire)
         running = false
         try { recognizer?.cancel(); recognizer?.destroy() } catch (_: Exception) {}
         recognizer = null
@@ -325,6 +334,11 @@ class WakeWordListener(
         return false
     }
 
+    @Volatile private var lastPartial: List<String> = emptyList()
+    private val partialFire = Runnable {
+        if (running && wanted && lastPartial.isNotEmpty()) feed(lastPartial, "부분")
+    }
+
     private val listener = object : RecognitionListener {
         override fun onReadyForSpeech(params: Bundle?) {}
         override fun onBeginningOfSpeech() {}
@@ -335,6 +349,14 @@ class WakeWordListener(
         override fun onPartialResults(partialResults: Bundle?) {
             val l = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
             if (l.isNotEmpty()) wl("[호출어] 들림(부분): ${l.first()}")
+            // 12/20: 마이크를 우리가 넘겨주는 방식에선 최종 결과가 앱까지 안 와서, 부분 결과에서 이름이 들리면 말이 멈춘 뒤(1초) 반응. #문제시 원복
+            if (l.any { find(norm(it)) != null }) {
+                lastPartial = l
+                handler.removeCallbacks(partialFire)
+                // 이름만 들렸으면(뒤에 명령 없음) 바로, 명령이 이어지는 중이면 말이 멈출 때까지 잠깐 기다림
+                val tail = l.firstNotNullOfOrNull { find(norm(it)) }.orEmpty()
+                handler.postDelayed(partialFire, if (tail.isEmpty()) 250L else 800L)
+            }
         }
         override fun onResults(results: Bundle?) {
             val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()

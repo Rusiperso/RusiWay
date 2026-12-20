@@ -9,8 +9,9 @@ import android.view.View
  */
 object UiMargin {
     const val PREF_KEY = "ui_left_margin_px"
-    fun left(context: Context): Int =
-        context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE).getInt(PREF_KEY, 0).coerceAtLeast(0)
+    // 12/20 여백 조정 기능 삭제(재억 지시): 설정 UI 제거, 항상 0. #문제시 원복: 아래 줄을 저장값 읽기로
+    @Suppress("UNUSED_PARAMETER")
+    fun left(context: Context): Int = 0
 
     /** 시스템이 알려준 왼쪽 여백과 설정값 중 큰 쪽. */
     fun effectiveLeft(context: Context, systemLeft: Int): Int = maxOf(systemLeft, left(context))
