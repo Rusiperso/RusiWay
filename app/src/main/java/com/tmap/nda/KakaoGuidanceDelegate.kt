@@ -1454,6 +1454,15 @@ class KakaoGuidanceDelegate(
     ): Boolean {
         var allow = isRouteGuideActive()
         NavLogger.trace("voice", "[음성] shouldPlayVoiceGuide allow=$allow ${tmapMuteStateSnapshot()}")
+        // 2026-12-21 재억 지시: 카카오 경고(Alram) 등이 "과속단속 구간입니다"만 말하는지 로그로 확인하려고, 회전 외 음성은 getter 값 전부와 음성 조각 크기를 남김. #문제시 원복: 이 블록 삭제
+        try {
+            if (voiceGuide.voiceCode != KNVoiceCode.KNVoiceCode_Turn) {
+                val vals = voiceGuide.javaClass.methods
+                    .filter { it.parameterTypes.isEmpty() && it.name.startsWith("get") && it.name != "getClass" }
+                    .joinToString(", ") { m -> "${m.name.removePrefix("get")}=" + (try { m.invoke(voiceGuide)?.toString()?.take(80) } catch (_: Exception) { "?" }) }
+                NavLogger.d(context, "[음성내용] code=${voiceGuide.voiceCode} 조각=${newData.size}개/${newData.sumOf { it.size }}B | $vals")
+            }
+        } catch (_: Exception) {}
         // v1.0.99: naviView.shouldPlayVoiceGuide()를 relay하면 naviView가 재생 여부를
         // 자체적으로 다시 판단해서(우리 kakaoMuted 값과 무관하게) 소리가 계속 나던 것으로
         // 의심됨 - CarrotNavi도 이 메서드는 naviView로 relay 안 함. 우리 델리게이트가
