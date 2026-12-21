@@ -1829,6 +1829,7 @@ class UdpSenderService : Service() {
             }
 
             OpenpilotStateRepository.updateState(carrot2, ip, trafficState, xState, active)
+            CarrotRouteSender.maybeSend(this@UdpSenderService, srcAddr, json)
             // 차량 속도(콤마 v_ego_kph) - GPS가 끊긴 터널에서 추측 주행에 쓴다. #문제시 원복
             if (json.has("v_ego_kph")) OpenpilotStateRepository.setVehicleSpeed(json.optDouble("v_ego_kph", 0.0) / 3.6)
             // 콤마 자체 GPS(2026-12-14): 받기만 하고 로그로 남김(아직 위치 보정엔 안 씀) - 폰 GPS와 비교해 쓸지 정하려는 용도. #문제시 원복: 이 블록 제거
