@@ -1475,7 +1475,7 @@ class KakaoGuidanceDelegate(
         // (Turn)/안전정보(Safety, SchoolZone, BusLaneGuide)/경고(Alert, Alram)만 남기고
         // 나머지(시작/종료 멘트, 경로 재탐색 알림, 하이패스 등)는 막음. #문제시 원복
         // 2026-12-14 재억 지시: 카메라·방지턱 같은 안전정보 멘트는 티맵 정보로 우리가 직접 말하므로(TmapSafetyVoice) 카카오 Safety·SchoolZone 멘트는 막음. 회전(Turn) 등은 그대로. #문제시 원복: TmapSafetyVoice.ENABLED=false
-        if (TmapSafetyVoice.ENABLED && (voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_SchoolZone)) {
+        if (TmapSafetyVoice.ENABLED && (voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_SchoolZone || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Alram)) { // 12/22 Alram(짧은 "과속단속 구간입니다")도 막음. #문제시 원복: Alram 조건 삭제
             allow = false
         }
         val minimalGuideEnabled = context.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
@@ -1538,7 +1538,7 @@ class KakaoGuidanceDelegate(
             }
         }
         // 최소 안내가 켜져 있으면 위에서 allow를 다시 계산하므로, 안전정보 멘트 차단은 여기서 한 번 더 확정. #문제시 원복
-        if (TmapSafetyVoice.ENABLED && (voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_SchoolZone)) {
+        if (TmapSafetyVoice.ENABLED && (voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_SchoolZone || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Alram)) { // 12/22 Alram(짧은 "과속단속 구간입니다")도 막음. #문제시 원복: Alram 조건 삭제
             allow = false
         }
         if (!allow) {
