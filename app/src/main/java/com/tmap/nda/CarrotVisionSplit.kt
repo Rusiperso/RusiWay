@@ -3,6 +3,9 @@ package com.tmap.nda
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.content.MutableContextWrapper
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Color
 import android.view.Gravity
 import android.view.ViewGroup
@@ -22,16 +25,26 @@ object CarrotVisionSplit {
     const val PREF_RATIO = "carrot_vision_ratio"
     const val PREF_AUTOSTART = "carrot_vision_autostart"
 
-    private class VisionWebView(context: Context) : WebView(context) {
+    private class VisionWebView(val ctxw: MutableContextWrapper) : WebView(ctxw) {
         var key: String = ""
+        var loadedUrl: String = ""
     }
 
-    private fun findWeb(content: ViewGroup): VisionWebView? {
-        for (i in 0 until content.childCount) {
-            val c = content.getChildAt(i)
-            if (c is VisionWebView) return c
-        }
-        return null
+    // 12/22: 티맵↔카카오↔네이버 화면을 오가도 비전이 다시 시작되지 않게, 웹 화면 하나를 앱 전체에서 같이 쓰고
+    // 화면이 바뀔 때는 파괴하지 않고 새 화면으로 옮겨 붙인다. 화면에 안 붙은 채 30초가 지나면 정리. #문제시 원복
+    private var shared: VisionWebView? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private var destroyTask: Runnable? = null
+    private const val DETACH_KEEP_MS = 30_000L
+
+    private fun destroyShared() {
+        destroyTask?.let { handler.removeCallbacks(it) }
+        destroyTask = null
+        val web = shared ?: return
+        shared = null
+        (web.parent as? ViewGroup)?.removeView(web)
+        web.stopLoading()
+        web.destroy()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -42,13 +55,11 @@ object CarrotVisionSplit {
         val prefs = activity.getSharedPreferences("TmapNdaPrefs", Context.MODE_PRIVATE)
         val on = prefs.getBoolean(PREF_ON, false)
         val ip = OpenpilotStateRepository.state.value?.ip?.takeIf { it.isNotBlank() && it != "-" }
-        val existing = findWeb(content)
+        val existing = shared
 
         if (!on || ip == null) {
             if (existing != null) {
-                content.removeView(existing)
-                existing.stopLoading()
-                existing.destroy()
+                destroyShared()
                 val lp = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                 root.layoutParams = lp
             }
@@ -65,11 +76,23 @@ object CarrotVisionSplit {
         val visionFirst = prefs.getBoolean(PREF_VISION_FIRST, true)
         val ratio = prefs.getInt(PREF_RATIO, 50).coerceIn(30, 80)
         val key = "$ip|$vertical|$visionFirst|$ratio|$w|$h"
-        if (existing != null && existing.key == key) return
+        if (existing != null && existing.key == key && existing.parent === content) return
 
         val host = if (ip.contains(':')) "[$ip]" else ip
         val url = "http://$host:7000"
-        val web = existing ?: VisionWebView(activity).apply {
+        destroyTask?.let { handler.removeCallbacks(it) }
+        destroyTask = null
+        if (existing != null) {
+            // 다른 화면에 붙어 있던(또는 떼어 둔) 웹 화면을 이 화면으로 옮김 - 다시 불러오지 않음
+            if (existing.parent !== content) {
+                (existing.parent as? ViewGroup)?.removeView(existing)
+                existing.ctxw.baseContext = activity
+                content.addView(existing)
+            }
+            if (existing.loadedUrl != url) { existing.loadedUrl = url; existing.loadUrl(url) }
+        }
+        val web = existing ?: VisionWebView(MutableContextWrapper(activity)).apply {
+            this.loadedUrl = url
             setBackgroundColor(Color.BLACK)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
@@ -94,6 +117,7 @@ object CarrotVisionSplit {
             }
             loadUrl(url)
             content.addView(this)
+            shared = this
         }
         web.key = key
 
@@ -117,10 +141,13 @@ object CarrotVisionSplit {
     /** 화면이 닫힐 때 웹 화면 정리 */
     fun release(activity: Activity) {
         val content = activity.findViewById<ViewGroup>(android.R.id.content) ?: return
-        findWeb(content)?.let {
-            content.removeView(it)
-            it.stopLoading()
-            it.destroy()
-        }
+        val web = shared ?: return
+        if (web.parent !== content) return   // 이미 다른 화면으로 옮겨 갔으면 건드리지 않음
+        content.removeView(web)
+        web.ctxw.baseContext = activity.applicationContext
+        destroyTask?.let { handler.removeCallbacks(it) }
+        val task = Runnable { if (shared === web && web.parent == null) destroyShared() }
+        destroyTask = task
+        handler.postDelayed(task, DETACH_KEEP_MS)
     }
 }

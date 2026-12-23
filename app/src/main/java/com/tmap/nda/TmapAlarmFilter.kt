@@ -57,15 +57,16 @@ object TmapAlarmFilter {
     private val FORCED_WORDS = listOf("카메라", "단속", "사고", "과속", "구간", "안전운전", "스쿨존", "보호구역", "방지턱", "급커브", "교통약자", "낙석", "결빙", "안개", "졸음")
     private fun forcedFilter(list: List<String>): List<String> {
         val out = ArrayList<String>()
-        var hasSentence = false
+        // 12/23 재억 제보("단속구간입니다"만 말함): 티맵은 한 문장을 "600미터앞에" / "시속 60km" / "…단속 구간입니다" 토막으로 주므로
+        // 토막별로 거르면 거리·제한속도가 잘린다. 안전정보 토막이 하나라도 있으면 문장 토막은 전부 살린다. #문제시 원복: 토막마다 FORCED_WORDS 검사
+        val hasSentence = list.any { item -> !item.contains("<alarm>") && TAG_REGEX.replace(item, "").let { t -> FORCED_WORDS.any { t.contains(it) } } }
         for (item in list) {
             if (item.contains("<alarm>")) {
                 val code = TAG_REGEX.replace(item, "").trim()
                 if (code in setOf("29", "30", "33") && isOver110(code)) out.add(item)
                 continue
             }
-            val t = TAG_REGEX.replace(item, "")
-            if (FORCED_WORDS.any { t.contains(it) }) { out.add(item); hasSentence = true }
+            if (hasSentence) out.add(item)
         }
         NavLogger.d("[티맵음성강제모드] 목록=${list.map { TAG_REGEX.replace(it, "").trim().take(40) }} → ${if (hasSentence) "통과 ${out.size}개" else "버림"}")
         return if (!hasSentence) DROP else out
