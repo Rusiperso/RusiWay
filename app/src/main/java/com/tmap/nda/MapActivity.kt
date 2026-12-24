@@ -587,11 +587,7 @@ class MapActivity : AppCompatActivity() {
             // 끄면 그 주행 로그를 보드앱 "로그 요청"으로 영영 못 뽑는 문제였음. 종료해도
             // 로그는 남기고, 대신 다음 실행 시(MainActivity.onCreate) 3일 지난 것만 정리. #문제시 원복
             // v4.23: UdpSenderService 정지는 이제 여기(의도적 종료)에서만. #문제시 원복
-            AppExit.stopServices(this)
-            finishAffinity()
-            // v: 재억 제보(2026-09-23) - "앱 종료" 눌러도 프로세스가 백그라운드에 남아있어서
-            // 명시적으로 죽임(카카오 화면과 동일 조치). #문제시 원복
-            android.os.Process.killProcess(android.os.Process.myPid())
+            AppExit.exit(this)
         }
 
         val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE

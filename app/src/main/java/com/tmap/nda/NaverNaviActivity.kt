@@ -1416,9 +1416,7 @@ class NaverNaviActivity : AppCompatActivity(), LocationListener {
             // 죽여서 확실히 종료되게 함. 단, 알림 접근 권한이 켜져 있으면 그 서비스는 시스템이
             // 자체적으로 다시 띄울 수 있음(설정에서 권한을 꺼야 완전히 막힘 - 앱 코드로는
             // 제어 불가). #문제시 원복
-            AppExit.stopServices(this)
-            finishAffinity()
-            android.os.Process.killProcess(android.os.Process.myPid())
+            AppExit.exit(this)
         }
         // v: 재억 요청(2026-09-20) - "UI 편집" 모드 삭제(Tmap 화면과 동일). 상단바를 꾹 눌러 끌어서 옮김. #문제시 원복
         binding.btnEditPanelPosition?.visibility = View.GONE
