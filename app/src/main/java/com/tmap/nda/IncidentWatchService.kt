@@ -68,6 +68,11 @@ class IncidentWatchService : Service() {
         return START_STICKY
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        AppExit.onSwipedAway(this, rootIntent)
+    }
+
     override fun onDestroy() {
         IncidentRepository.stopBackground()
         try { lm?.removeUpdates(listener) } catch (_: Exception) { }

@@ -1889,7 +1889,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             // 죽여서 확실히 종료되게 함. 단, 알림 접근 권한이 켜져 있으면 그 서비스는 시스템이
             // 자체적으로 다시 띄울 수 있음(설정에서 권한을 꺼야 완전히 막힘 - 앱 코드로는
             // 제어 불가). #문제시 원복
-            stopService(Intent(this, UdpSenderService::class.java))
+            AppExit.stopServices(this)
             finishAffinity()
             android.os.Process.killProcess(android.os.Process.myPid())
         }

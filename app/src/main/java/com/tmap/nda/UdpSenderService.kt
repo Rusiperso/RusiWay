@@ -2503,6 +2503,11 @@ class UdpSenderService : Service() {
         return null
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        super.onTaskRemoved(rootIntent)
+        AppExit.onSwipedAway(this, rootIntent)
+    }
+
     override fun onDestroy() {
         OpenpilotStateRepository.markSending(false)
         stopGpsWarmup()
