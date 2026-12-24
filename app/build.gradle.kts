@@ -23,9 +23,9 @@ android {
         applicationId = "com.tmap.nda"
         minSdk = 26
         targetSdk = 36
-        versionCode = 652
-        versionName = "1.0.35"   // 겉으로 보이는 번호(APK 정보). 내부 번호는 아래 INTERNAL_VERSION
-        buildConfigField("String", "INTERNAL_VERSION", "\"20.0.35\"")   // 내부 번호 = 겉 번호 + 19(1.0.05 -> 20.0.05). 업데이트 비교·로그·깃허브 태그용, 릴리즈마다 겉 번호와 같이 올림
+        versionCode = 653
+        versionName = "1.0.36"   // 겉으로 보이는 번호(APK 정보). 내부 번호는 아래 INTERNAL_VERSION
+        buildConfigField("String", "INTERNAL_VERSION", "\"20.0.36\"")   // 내부 번호 = 겉 번호 + 19(1.0.05 -> 20.0.05). 업데이트 비교·로그·깃허브 태그용, 릴리즈마다 겉 번호와 같이 올림
 
         // v: 재억 요청(2026-09-22) - 디스코드 웹훅 주소가 코드에 그대로 박혀 공개 저장소에
         // 커밋되면 스팸봇이 깃허브를 긁어서 찾아내 도배 → 디스코드가 웹훅을 자동 삭제하는
@@ -143,8 +143,8 @@ dependencies {
   implementation("com.google.android.material:material:1.11.0")
 
   // TMapUISDK
-  // v19.3.44: 재억 요청 - Tmap 공식 배포 zip(1.77) 샘플이 참조하는 최신 버전으로 업데이트.
-  implementation("com.tmapmobility.tmap:tmap-ui-sdk:1.0.0.0163")
+  // 12/25: Tmap 공식 배포 zip(1.80) 샘플이 참조하는 0166으로 업데이트(길안내 엔진 11.0.0.1133 → 1164).
+  implementation("com.tmapmobility.tmap:tmap-ui-sdk:1.0.0.0166")
   // 카카오내비 SDK - 검색/경로계산/실시간안내를 카카오로 우회 (Tmap 화면 위에 오버레이로 얹음)
   // hotfix03 테스트 설치 (릴리스 노트 없이 배포됨, 지도뷰/클러스터 코드 변경 확인됨)
   implementation("com.kakaomobility.knsdk:knsdk_ui:1.12.8-hotfix06")
@@ -184,5 +184,5 @@ dependencies {
   implementation("com.squareup.okio:okio:1.17.6")
   implementation("com.google.code.gson:gson:2.10.1")
   // 네이버 지도(네이버 길안내 화면)
-  implementation("com.naver.maps:map-sdk:3.24.1")
+  implementation("com.naver.maps:map-sdk:3.24.3")
 }

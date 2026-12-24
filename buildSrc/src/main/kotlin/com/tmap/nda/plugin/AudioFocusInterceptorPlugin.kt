@@ -52,8 +52,9 @@ class AudioFocusClassVisitor(nextVisitor: ClassVisitor) : ClassVisitor(Opcodes.A
     private var tmapVoice = false
 
     override fun visit(version: Int, access: Int, name: String, signature: String?, superName: String?, interfaces: Array<out String>?) {
-        // 2026-11-12 티맵 UI SDK의 안내음 합성 클래스(알림음 번호 걸러내기용). #문제시 원복
-        tmapVoice = name == "com/tmapmobility/tmap/tmapsdk/ui/audio/e"
+        // 2026-11-12 티맵 UI SDK의 안내음 합성 클래스(알림음 번호 걸러내기용). 이름이 뭉개져 있어 SDK 버전을 올릴 때마다
+        // 다시 확인해야 함(0163: audio/e, 0166: audio/n - "<alarm>" 글자를 쓰는 클래스로 찾음). #문제시 원복
+        tmapVoice = name == "com/tmapmobility/tmap/tmapsdk/ui/audio/n"
         // 카카오 SDK의 통신 클라이언트를 만드는 클래스(com.kakaomobility.knsdk.o.*)만 대상
         kakaoHttp = name.startsWith("com/kakaomobility/knsdk/o/")
         super.visit(version, access, name, signature, superName, interfaces)
@@ -67,7 +68,7 @@ class AudioFocusClassVisitor(nextVisitor: ClassVisitor) : ClassVisitor(Opcodes.A
         exceptions: Array<out String>?
     ): MethodVisitor {
         val mv = super.visitMethod(access, name, descriptor, signature, exceptions)
-        if (tmapVoice && name == "a" && descriptor == "(Ljava/util/List;Lcom/tmapmobility/tmap/tmapsdk/ui/view/x;)V") {
+        if (tmapVoice && name == "a" && descriptor == "(Ljava/util/List;ZLcom/tmapmobility/tmap/tmapsdk/ui/view/b0;)V") {
             return TmapAlarmGateVisitor(AudioFocusMethodVisitor(mv, kakaoHttp))
         }
         return AudioFocusMethodVisitor(mv, kakaoHttp)
