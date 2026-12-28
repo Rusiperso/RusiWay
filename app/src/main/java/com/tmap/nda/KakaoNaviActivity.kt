@@ -2016,7 +2016,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
             // -> 삭제 -> 취소"로 재변경, "안내 방법 변경"을 "경로 방식 변경"으로 이름도 변경(재억 요청). #문제시 원복
             // v: 재억 요청(2026-08-22) - "경로추가"(지금 안내 중인 목적지는 그대로 두고
             // 이 즐겨찾기를 경유지로 끼워넣기) 항목 추가. #문제시 원복
-            .setItems(arrayOf("다시 검색", "이름 변경", "경로 방식 변경", "경로추가", "삭제", "취소")) { _, which ->
+            .setItems(arrayOf("다시 검색", "이름 변경", "경로 방식 변경", "경로추가", "공유하기", "삭제", "취소")) { _, which ->
                 when (which) {
                     0 -> {
                         pendingQuickSlotRegistration = slot
@@ -2043,7 +2043,8 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     // v13.10부터 저장만 되고 바로 안내를 시작하지는 않음. #문제시 원복
                     2 -> showRoutePriorityDialog(existing, saveToSlot = slot)
                     3 -> addWaypointToActiveGuidance(existing)
-                    4 -> QuickSlotStore.delete(this, slot)
+                    4 -> ShareDestination.share(this, existing)
+                    5 -> QuickSlotStore.delete(this, slot)
                 }
             }
             .show()
@@ -2328,18 +2329,35 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                 // v: 재억 요청(2026-08-22) - 이 화면(카카오)에는 원래 없었던 "저장"
                 // 버튼(티맵 화면 v14.4에만 있었음)을 이식하고, 새로 "경로추가"(지금 안내
                 // 중인 목적지는 그대로 두고 경유지로 끼워넣기) 버튼도 같이 추가. #문제시 원복
+                val shareText = android.widget.TextView(this@KakaoNaviActivity).apply {
+                    setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
+                    text = "공유"
+                    textSize = 14f
+                    setTextColor(android.graphics.Color.parseColor("#A0C8F0"))
+                    setBackgroundResource(R.drawable.bg_chip_save_rounded)
+                    setPadding(22, 20, 22, 20)
+                    val marginParams = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    marginParams.marginStart = 10
+                    layoutParams = marginParams
+                    setOnClickListener {
+                        ShareDestination.share(this@KakaoNaviActivity, entry)
+                    }
+                }
                 val saveText = android.widget.TextView(this@KakaoNaviActivity).apply {
                     setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
                     text = "저장"
                     textSize = 14f
                     setTextColor(android.graphics.Color.parseColor("#A0C8F0"))
                     setBackgroundResource(R.drawable.bg_chip_save_rounded)
-                    setPadding(36, 20, 36, 20)
+                    setPadding(22, 20, 22, 20)
                     val marginParams = android.widget.LinearLayout.LayoutParams(
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
                     )
-                    marginParams.marginStart = 16
+                    marginParams.marginStart = 10
                     layoutParams = marginParams
                     setOnClickListener {
                         FavoriteSaveDialog.show(this@KakaoNaviActivity, entry)
@@ -2351,12 +2369,12 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     textSize = 14f
                     setTextColor(android.graphics.Color.parseColor("#A0E8B0"))
                     setBackgroundResource(R.drawable.bg_chip_addroute_rounded)
-                    setPadding(36, 20, 36, 20)
+                    setPadding(22, 20, 22, 20)
                     val marginParams = android.widget.LinearLayout.LayoutParams(
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
                     )
-                    marginParams.marginStart = 16
+                    marginParams.marginStart = 10
                     layoutParams = marginParams
                     setOnClickListener {
                         dialog.dismiss()
@@ -2371,12 +2389,12 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                     textSize = 14f
                     setTextColor(android.graphics.Color.parseColor("#F0A0A0"))
                     setBackgroundResource(R.drawable.bg_chip_delete_rounded)
-                    setPadding(36, 20, 36, 20)
+                    setPadding(22, 20, 22, 20)
                     val marginParams = android.widget.LinearLayout.LayoutParams(
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
                         android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
                     )
-                    marginParams.marginStart = 16
+                    marginParams.marginStart = 10
                     layoutParams = marginParams
                     setOnClickListener {
                         SearchHistoryStore.delete(this@KakaoNaviActivity, entry)
@@ -2389,7 +2407,7 @@ class KakaoNaviActivity : AppCompatActivity(), LocationListener {
                         }
                     }
                 }
-                PopupCard.arrangeHistoryRow(row, nameText, listOf(saveText, addWaypointText, deleteText), PopupCard.isCompact(this@KakaoNaviActivity))
+                PopupCard.arrangeHistoryRow(row, nameText, listOf(shareText, saveText, addWaypointText, deleteText), PopupCard.isCompact(this@KakaoNaviActivity))
                 return row
             }
         }

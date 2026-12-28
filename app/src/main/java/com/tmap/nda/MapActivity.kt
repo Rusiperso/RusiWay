@@ -1105,7 +1105,7 @@ class MapActivity : AppCompatActivity() {
             // 삭제 -> 취소"로 재변경. "안내 방법 변경"은 "경로 방식 변경"으로 이름도 변경. #문제시 원복
             // v: 신규기능(홈화면 바로가기) - "경로 방식 변경"과 "삭제" 사이에 추가(재억 확인
             // 완료). 즐겨찾기를 홈화면 아이콘으로 고정. #문제시 원복
-            .setItems(arrayOf("다시 검색", "이름 변경", "경로 방식 변경", "홈화면에 추가", "삭제", "취소")) { _, which ->
+            .setItems(arrayOf("다시 검색", "이름 변경", "경로 방식 변경", "홈화면에 추가", "공유하기", "삭제", "취소")) { _, which ->
                 when (which) {
                     0 -> {
                         pendingQuickSlotRegistration = slot
@@ -1132,7 +1132,8 @@ class MapActivity : AppCompatActivity() {
                     // 싶을 때. 고르면 저장만 되고(v13.10부터) 바로 안내를 시작하지는 않음. #문제시 원복
                     2 -> showRoutePriorityDialog(existing, saveToSlot = slot)
                     3 -> QuickSlotShortcutHelper.requestPin(this, slot, existing)
-                    4 -> QuickSlotStore.delete(this, slot)
+                    4 -> ShareDestination.share(this, existing)
+                    5 -> QuickSlotStore.delete(this, slot)
                 }
             }
             .show()
@@ -1468,6 +1469,23 @@ class MapActivity : AppCompatActivity() {
                 // v14.4: 재억 요청 - 최근목적지 항목에서 바로 즐겨찾기(집/회사/즐겨찾기1~5)로
                 // 등록할 수 있는 "저장" 버튼. 이미 등록된 칸을 골라도 그대로 덮어씀(재억 확인).
                 // #문제시 원복
+                val shareText = android.widget.TextView(this@MapActivity).apply {
+                    setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
+                    text = "공유"
+                    textSize = 14f
+                    setTextColor(android.graphics.Color.parseColor("#A0C8F0"))
+                    setBackgroundResource(R.drawable.bg_chip_save_rounded)
+                    setPadding(36, 20, 36, 20)
+                    val marginParams = android.widget.LinearLayout.LayoutParams(
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
+                    )
+                    marginParams.marginStart = 16
+                    layoutParams = marginParams
+                    setOnClickListener {
+                        ShareDestination.share(this@MapActivity, entry)
+                    }
+                }
                 val saveText = android.widget.TextView(this@MapActivity).apply {
                     setShadowLayer(6f, 0f, 0f, android.graphics.Color.BLACK)
                     text = "저장"
@@ -1511,7 +1529,7 @@ class MapActivity : AppCompatActivity() {
                         }
                     }
                 }
-                PopupCard.arrangeHistoryRow(row, nameText, listOf(saveText, deleteText), PopupCard.isCompact(this@MapActivity))
+                PopupCard.arrangeHistoryRow(row, nameText, listOf(shareText, saveText, deleteText), PopupCard.isCompact(this@MapActivity))
                 return row
             }
         }
