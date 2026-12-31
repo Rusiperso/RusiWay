@@ -1541,11 +1541,26 @@ class KakaoGuidanceDelegate(
         if (TmapSafetyVoice.ENABLED && (voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Safety || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_SchoolZone || voiceGuide.voiceCode == KNVoiceCode.KNVoiceCode_Alram)) { // 12/22 Alram(짧은 "과속단속 구간입니다")도 막음. #문제시 원복: Alram 조건 삭제
             allow = false
         }
+        // 12/27: 티맵 멘트와 겹치지 않게 순서를 맞춤(VoiceGate). #문제시 원복: 이 블록 삭제
+        if (allow) {
+            try {
+                if (VoiceGate.deferKakao(context, voiceGuide.data)) allow = false
+                else VoiceGate.kakaoSpeaks(kakaoVoiceMs(voiceGuide))
+            } catch (e: Throwable) {
+                NavLogger.e(context, "[음성순서] 카카오 처리 예외: ${e.message}")
+            }
+        }
         if (!allow) {
             newData.clear()
         }
         return allow
     }
+
+    /** 카카오 SDK가 미리 만들어 둔 재생기에서 음성 길이(ms)를 읽음. 못 읽으면 0(VoiceGate가 기본값 사용). */
+    private fun kakaoVoiceMs(voiceGuide: KNGuide_Voice): Long = try {
+        val players = voiceGuide.javaClass.methods.first { it.name.startsWith("getPlayer") }.invoke(voiceGuide) as List<*>
+        players.sumOf { ((it as android.media.MediaPlayer).duration).coerceAtLeast(0).toLong() }
+    } catch (_: Exception) { 0L }
 
     // v4.13: "볼륨 50/60으로 낮춰도 카카오 안내는 항상 100%처럼 들린다"는 제보(사용자 7번) -
     // 지금까지 STREAM_MUSIC만 조절해왔는데, 이 헤드유닛에서 카카오 TTS가 실제로
@@ -1629,6 +1644,7 @@ class KakaoGuidanceDelegate(
     }
 
     override fun didFinishPlayVoiceGuide(guidance: KNGuidance, voiceGuide: KNGuide_Voice) {
+        VoiceGate.kakaoFinished()
         NavLogger.trace("voice", "[음성] 카카오 음성 재생 끝 ${tmapMuteStateSnapshot()}")
         // v: 재억 제보(2026-08-22) - "소리가 들락날락한다"는 원인을 잡으려면 재생 시작
         // 순간뿐 아니라 끝나는 순간의 볼륨도 같이 봐야 비교가 됨(시작=X, 끝=Y처럼).

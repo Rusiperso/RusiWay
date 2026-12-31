@@ -20,6 +20,36 @@ object TmapAlarmFilter {
     @JvmField
     val DROP: List<String> = ArrayList()
 
+    private val heldSince = java.util.WeakHashMap<List<String>, Long>()
+
+    /** 빌드 플러그인이 티맵 음성 함수 맨 앞에서 부름. 거른 뒤, 카카오가 말하는 중이면 붙잡았다가 같은 함수를 다시 부름(VoiceGate). #문제시 원복: filter(list)만 반환 */
+    @JvmStatic
+    fun gate(player: Any, list: List<String>, flag: Boolean, callback: Any?): List<String> {
+        val out = filter(list)
+        if (out === DROP || !VoiceGate.ENABLED) return out
+        try {
+            if (out.none { !it.contains("<alarm>") }) return out       // 알림음만 있는 것은 붙잡지 않음
+            val wait = VoiceGate.kakaoWaitMs()
+            if (wait <= 0L) { heldSince.remove(list); VoiceGate.tmapSpeaks(out); return out }
+            val now = android.os.SystemClock.elapsedRealtime()
+            val since = heldSince.getOrPut(list) { now }
+            if (now - since + wait > VoiceGate.MAX_WAIT_MS) {
+                heldSince.remove(list)
+                NavLogger.d("[음성순서] 너무 늦어져서 티맵 멘트 버림")
+                return DROP
+            }
+            val again = player.javaClass.methods.first { it.name == "a" && it.parameterTypes.size == 3 }
+            NavLogger.d("[음성순서] 카카오가 말하는 중 - 티맵 멘트를 ${wait}ms 뒤에 냄")
+            VoiceGate.later(wait) {
+                try { again.invoke(player, list, flag, callback) } catch (e: Exception) { NavLogger.e("[음성순서] 티맵 다시 부르기 실패: ${e.message}") }
+            }
+            return DROP
+        } catch (e: Exception) {
+            NavLogger.e("[음성순서] 예외: ${e.message}")
+            return out
+        }
+    }
+
     @JvmStatic
     fun filter(list: List<String>): List<String> {
         try {

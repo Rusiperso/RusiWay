@@ -132,14 +132,18 @@ class AudioFocusMethodVisitor(nextVisitor: MethodVisitor, private val kakaoHttp:
 }
 
 /**
- * audio.e.a(List, 콜백) 맨 앞에 "list = TmapAlarmFilter.filter(list); if (list === DROP) return;"를 끼워 넣는다.
+ * audio.n.a(List, Boolean, 콜백) 맨 앞에 "list = TmapAlarmFilter.gate(this, list, flag, 콜백); if (list === DROP) return;"를 끼워 넣는다.
  * (콜백의 실패 처리는 아무 동작도 안 해서, 재생을 건너뛰어도 안내 대기열이 멈추지 않음 - SDK 코드로 확인) #문제시 원복
  */
 class TmapAlarmGateVisitor(next: MethodVisitor) : MethodVisitor(Opcodes.ASM9, next) {
     override fun visitCode() {
         super.visitCode()
+        // 12/27: 카카오 음성과 겹치면 붙잡았다가 다시 부를 수 있게 this·인자를 다 넘김
+        super.visitVarInsn(Opcodes.ALOAD, 0)
         super.visitVarInsn(Opcodes.ALOAD, 1)
-        super.visitMethodInsn(Opcodes.INVOKESTATIC, "com/tmap/nda/TmapAlarmFilter", "filter", "(Ljava/util/List;)Ljava/util/List;", false)
+        super.visitVarInsn(Opcodes.ILOAD, 2)
+        super.visitVarInsn(Opcodes.ALOAD, 3)
+        super.visitMethodInsn(Opcodes.INVOKESTATIC, "com/tmap/nda/TmapAlarmFilter", "gate", "(Ljava/lang/Object;Ljava/util/List;ZLjava/lang/Object;)Ljava/util/List;", false)
         super.visitVarInsn(Opcodes.ASTORE, 1)
         super.visitVarInsn(Opcodes.ALOAD, 1)
         super.visitFieldInsn(Opcodes.GETSTATIC, "com/tmap/nda/TmapAlarmFilter", "DROP", "Ljava/util/List;")
